@@ -208,10 +208,10 @@ export const generateAIResponse = async (req, res, next) => {
     const suggestedResponse = await generateReviewResponse({
       businessName: organization.name,
       businessType: organization.industry,
-      customerDisplayName: review.customerDisplayName,
       rating: review.rating,
       reviewText: review.reviewText,
       tone,
+      customTonePrompt: organization.customTonePrompt,
     });
 
     // Record usage
