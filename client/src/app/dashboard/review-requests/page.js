@@ -13,6 +13,14 @@ import EmptyState from '../../../components/ui/EmptyState';
 import StatCard from '../../../components/ui/StatCard';
 import { TableSkeleton } from '../../../components/ui/LoadingSkeleton';
 import BrandLogo from '../../../components/BrandLogo';
+import { ClipboardIcon, MailIcon, EyeIcon, StarIcon } from '../../../components/ui/Icons';
+import WorkspaceFilters from '../../../components/WorkspaceFilters';
+import WorkspaceNav from '../../../components/WorkspaceNav';
+
+const INVITATION_FILTERS = [
+  { id: 'all', label: 'All invitations' },
+  ...['Pending', 'Sent', 'Opened', 'Completed', 'Failed'].map((label) => ({ id: label.toLowerCase(), label })),
+];
 
 export default function ReviewRequestsPage() {
   const [requests, setRequests] = useState([]);
@@ -22,6 +30,8 @@ export default function ReviewRequestsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+
+  const filtered = filterStatus !== 'all' || Boolean(search.trim());
 
   // New Request Modal State
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -138,125 +148,91 @@ export default function ReviewRequestsPage() {
 
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-[#161B22]/90 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 min-h-16 py-2">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <BrandLogo size={36} />
               <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">
-                ReviewPilot
+                ReviewGrin
               </span>
             </Link>
-
-            <nav className="hidden md:flex items-center gap-1 text-xs font-semibold">
-              <Link href="/dashboard" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Overview
-              </Link>
-              <Link href="/dashboard/reviews" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Reviews
-              </Link>
-              <Link href="/dashboard/review-requests" className="px-3 py-1.5 rounded-xl bg-[#0FB5A6]/10 text-[#0FB5A6] dark:bg-[#0FB5A6]/20">
-                Requests
-              </Link>
-              <Link href="/dashboard/analytics" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Analytics
-              </Link>
-              <Link href="/dashboard/team" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Team
-              </Link>
-              <Link href="/dashboard/settings" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Settings
-              </Link>
-            </nav>
           </div>
 
           <Button size="sm" onClick={() => setCreateModalOpen(true)}>
             + Send Review Request
           </Button>
         </div>
+        <WorkspaceNav />
       </header>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div>
           <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Review Invitations
+            Review invitations
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Send compliant, unbiased feedback requests directly to patients following their appointments.
+            Invite patients to share feedback after a visit, then track each invitation.
           </p>
         </div>
 
         {/* Status Metrics */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <StatCard title="Total Created" value={totalCount} icon="📋" />
-          <StatCard title="Dispatched / Sent" value={sentCount} icon="✉️" />
-          <StatCard title="Opened" value={openedCount} icon="👀" />
-          <StatCard title="Completed" value={completedCount} icon="★" />
+        <div className="workspace-metrics">
+          <StatCard title="Total Created" value={totalCount} icon={<ClipboardIcon />} />
+          <StatCard title="Sent" value={sentCount} icon={<MailIcon />} />
+          <StatCard title="Opened" value={openedCount} icon={<EyeIcon />} />
+          <StatCard title="Completed" value={completedCount} icon={<StarIcon />} />
         </div>
 
-        {/* Filter Bar */}
-        <div className="bg-white dark:bg-[#161B22] p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5 overflow-x-auto">
-            {['all', 'pending', 'sent', 'opened', 'completed', 'failed'].map((st) => (
-              <button
-                key={st}
-                onClick={() => {
-                  setFilterStatus(st);
-                  setCurrentPage(1);
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize whitespace-nowrap transition-colors ${
-                  filterStatus === st
-                    ? 'bg-[#0FB5A6] text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                }`}
-              >
-                {st}
-              </button>
-            ))}
-          </div>
-
-          <div className="w-full sm:w-64">
-            <input
-              type="text"
-              placeholder="Search patient name or email..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-700/80 rounded-2xl px-3.5 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-[#0FB5A6]"
-            />
-          </div>
-        </div>
+        <WorkspaceFilters
+          label="Filter invitations"
+          options={INVITATION_FILTERS}
+          value={filterStatus}
+          onFilter={(value) => {
+            setFilterStatus(value);
+            setCurrentPage(1);
+          }}
+          query={search}
+          onSearch={(value) => {
+            setSearch(value);
+            setCurrentPage(1);
+          }}
+          placeholder="Search by patient name or email"
+        />
 
         {/* Requests Table */}
         {loading ? (
           <TableSkeleton rows={5} />
         ) : requests.length === 0 ? (
           <EmptyState
-            icon="✉️"
-            title="No review requests found"
-            description="Create your first patient review request to start gathering verified Google reviews."
-            actionLabel="Create Review Request"
-            onAction={() => setCreateModalOpen(true)}
+            icon={<MailIcon />}
+            title={filtered ? "No matching invitations" : "Send your first invitation"}
+            description={filtered ? "Try a different name or choose another status." : "Invite a patient to share feedback after their visit."}
+            actionLabel={filtered ? "Clear filters" : "Create invitation"}
+            onAction={() => {
+              if (!filtered) return setCreateModalOpen(true);
+              setSearch('');
+              setFilterStatus('all');
+              setCurrentPage(1);
+            }}
           />
         ) : (
           <div className="bg-white dark:bg-[#161B22] rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="workspace-table w-full text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 text-slate-500 font-semibold">
                   <tr>
-                    <th className="px-6 py-4">Patient Name</th>
-                    <th className="px-6 py-4">Delivery Channel</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4">Created Date</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+                    <th scope="col" className="px-6 py-4">Patient Name</th>
+                    <th scope="col" className="px-6 py-4">Delivery Channel</th>
+                    <th scope="col" className="px-6 py-4">Status</th>
+                    <th scope="col" className="px-6 py-4">Created Date</th>
+                    <th scope="col" className="px-6 py-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                   {requests.map((req) => (
                     <tr key={req._id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                      <td className="px-6 py-4">
+                      <td data-label="Patient Name" className="px-6 py-4">
                         <div className="font-bold text-slate-900 dark:text-white">
                           {req.customerName}
                         </div>
@@ -266,11 +242,11 @@ export default function ReviewRequestsPage() {
                         )}
                       </td>
 
-                      <td className="px-6 py-4 capitalize text-slate-600 dark:text-slate-300">
+                      <td data-label="Delivery Channel" className="px-6 py-4 capitalize text-slate-600 dark:text-slate-300">
                         {req.deliveryChannel || 'email'}
                       </td>
 
-                      <td className="px-6 py-4">
+                      <td data-label="Status" className="px-6 py-4">
                         <Badge
                           variant={
                             req.status === 'completed'
@@ -288,11 +264,11 @@ export default function ReviewRequestsPage() {
                         </Badge>
                       </td>
 
-                      <td className="px-6 py-4 text-slate-500">
+                      <td data-label="Created Date" className="px-6 py-4 text-slate-500">
                         {new Date(req.createdAt).toLocaleDateString()}
                       </td>
 
-                      <td className="px-6 py-4 text-right space-x-2">
+                      <td data-label="Actions" className="px-6 py-4 text-right space-x-2">
                         {req.status === 'pending' && (
                           <Button
                             size="sm"

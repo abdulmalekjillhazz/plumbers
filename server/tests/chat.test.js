@@ -129,13 +129,30 @@ describe("Marketplace Services, AI Discovery & Live Chat API", () => {
     expect(custMsgRes.status).toBe(201);
     expect(custMsgRes.body.data.message.senderType).toBe("customer");
 
-    // Provider replies live
+    // Provider replies live with punctuation/slashes (must not be HTML-entity corrupted)
     const provMsgRes = await request(app)
       .post(`/api/chat/conversations/${conversationId}/messages`)
       .set("Authorization", `Bearer ${providerToken}`)
-      .send({ content: "Yes! Our technician can arrive at 5 PM." });
+      .send({ content: "Yes! We can't wait & will arrive at 5 PM / Dhaka." });
     expect(provMsgRes.status).toBe(201);
     expect(provMsgRes.body.data.message.senderType).toBe("provider");
+    expect(provMsgRes.body.data.message.content).toBe(
+      "Yes! We can't wait & will arrive at 5 PM / Dhaka."
+    );
+  });
+
+  it("handles bodyless POST requests safely under Express 5 (e.g. /google/sync and /provider-ai-draft)", async () => {
+    const [syncRes, draftRes] = await Promise.all([
+      request(app).post("/api/google/sync").set("Authorization", `Bearer ${providerToken}`),
+      request(app)
+        .post(`/api/chat/conversations/${conversationId}/provider-ai-draft`)
+        .set("Authorization", `Bearer ${providerToken}`),
+    ]);
+
+    // No 500 TypeError on undefined req.body
+    expect(syncRes.status).toBe(400);
+    expect(draftRes.status).toBe(200);
+    expect(draftRes.body.data.draft).toBeDefined();
   });
 
   it("enforces strict isolation so unrelated customers and providers cannot read or message", async () => {

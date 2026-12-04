@@ -40,7 +40,7 @@ export const protect = async (req, res, next) => {
       });
     }
 
-    if (user.role !== 'customer' && !user.organizationId) {
+    if (!['customer', 'superadmin'].includes(user.role) && !user.organizationId) {
       return res.status(403).json({
         success: false,
         code: 'NO_ORGANIZATION',

@@ -11,6 +11,7 @@ import Badge from "../../components/ui/Badge";
 import Toast from "../../components/ui/Toast";
 import EmptyState from "../../components/ui/EmptyState";
 import BrandLogo from "../../components/BrandLogo";
+import { MessageIcon } from "../../components/ui/Icons";
 
 export default function CustomerChatPage() {
   const router = useRouter();
@@ -37,15 +38,15 @@ export default function CustomerChatPage() {
       const res = await api.get("/chat/conversations");
       const list = res.data?.data?.conversations || [];
       setConversations(list);
-      if (list.length > 0 && !selectedId) {
-        setSelectedId(list[0]._id);
+      if (list.length > 0) {
+        setSelectedId((prev) => prev || list[0]._id);
       }
     } catch (err) {
       setToast({ message: getApiErrorMessage(err), type: "error" });
     } finally {
       setLoadingList(false);
     }
-  }, [selectedId]);
+  }, []);
 
   const loadMessages = useCallback(async (convId) => {
     if (!convId) return;
@@ -178,7 +179,16 @@ export default function CustomerChatPage() {
             setActiveConversation(msgRes.data.data.conversation);
           }
           if (msgRes.data?.data?.messages) {
-            setMessages(msgRes.data.data.messages);
+            const incoming = msgRes.data.data.messages;
+            setMessages((prev) => {
+              if (
+                prev.length === incoming.length &&
+                prev[prev.length - 1]?._id === incoming[incoming.length - 1]?._id
+              ) {
+                return prev;
+              }
+              return incoming;
+            });
           }
         }
       } catch {
@@ -192,7 +202,7 @@ export default function CustomerChatPage() {
   const handleStartNewAiChat = async () => {
     try {
       const res = await api.post("/chat/conversations", {
-        title: "New AI Service Search",
+        title: "New Service Search",
       });
       const created = res.data?.data?.conversation;
       if (created) {
@@ -302,10 +312,10 @@ export default function CustomerChatPage() {
             <BrandLogo size={36} />
             <div>
               <span className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white block leading-tight">
-                AI Service Concierge
+                ReviewGrin
               </span>
               <span className="text-[11px] text-slate-400">
-                Find providers with AI & connect via live chat
+                Service discovery &amp; live provider chat
               </span>
             </div>
           </Link>
@@ -315,7 +325,7 @@ export default function CustomerChatPage() {
               {user?.name}
             </span>
             <Button size="sm" onClick={handleStartNewAiChat}>
-              + New AI Search
+              + New Search
             </Button>
             <Button
               size="sm"
@@ -347,10 +357,10 @@ export default function CustomerChatPage() {
             ) : conversations.length === 0 ? (
               <div className="p-6 text-center space-y-3">
                 <p className="text-xs text-slate-500">
-                  No chats yet. Start an AI conversation to find a service provider!
+                  No chats yet. Start a search to match with a service provider.
                 </p>
                 <Button size="sm" onClick={handleStartNewAiChat}>
-                  Start AI Service Chat
+                  Start Service Chat
                 </Button>
               </div>
             ) : (
@@ -382,7 +392,7 @@ export default function CustomerChatPage() {
                         ? "Live"
                         : conv.mode === "closed"
                           ? "Closed"
-                          : "AI"}
+                          : "Matcher"}
                     </Badge>
                   </div>
                   <p className="text-[11px] text-slate-400 truncate mt-1">
@@ -399,10 +409,10 @@ export default function CustomerChatPage() {
           {!activeConversation ? (
             <div className="flex-1 flex items-center justify-center p-8">
               <EmptyState
-                icon="💬"
-                title="Find Any Service with AI"
-                description="Start a chat, describe what service you need, and connect directly with verified providers via real-time chat."
-                actionLabel="Start New AI Search"
+                icon={<MessageIcon className="w-5 h-5" />}
+                title="Find the right service provider"
+                description="Describe what you need, compare matched providers, and open a live chat directly with their team."
+                actionLabel="Start New Search"
                 onAction={handleStartNewAiChat}
               />
             </div>
@@ -415,7 +425,7 @@ export default function CustomerChatPage() {
                   </h1>
                   <p className="text-[11px] text-slate-400">
                     {activeConversation.mode === "ai_discovery"
-                      ? "AI Concierge Mode — Describe your need to get matched with providers"
+                      ? "Tell us what you need and we'll match you with available providers"
                       : activeConversation.mode === "provider_live"
                         ? `Live Chat with ${activeConversation.organizationId?.name || "Service Provider"}`
                         : "Conversation Resolved"}
@@ -435,7 +445,7 @@ export default function CustomerChatPage() {
                     ? "Connected Live"
                     : activeConversation.mode === "closed"
                       ? "Resolved"
-                      : "AI Discovery"}
+                      : "Matching"}
                 </Badge>
               </div>
 
@@ -467,7 +477,7 @@ export default function CustomerChatPage() {
                         <span className="text-[10px] text-slate-400 mb-1 px-1">
                           {msg.senderName ||
                             (msg.senderType === "ai"
-                              ? "Service AI Concierge"
+                              ? "Service Assistant"
                               : msg.senderType === "provider"
                                 ? activeConversation.organizationId?.name || "Provider"
                                 : "You")}
@@ -563,7 +573,7 @@ export default function CustomerChatPage() {
                     className="flex-1 bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#0FB5A6]"
                   />
                   <Button type="submit" loading={sending} disabled={!inputText.trim()}>
-                    {activeConversation.mode === "ai_discovery" ? "Ask AI" : "Send"}
+                    {activeConversation.mode === "ai_discovery" ? "Find Match" : "Send"}
                   </Button>
                 </form>
               )}

@@ -125,3 +125,181 @@ body {
 .btn-gold-gradient:hover {
   box-shadow: 0 12px 30px rgba(215, 168, 61, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
+.practice-auth { background: #f5f5ef; }
+.dark .practice-auth { background: #10211b; }
+.practice-auth .auth-form-panel { background: var(--color-card-bg); border-radius: 1rem; box-shadow: 0 15px 55px -40px #163e31; }
+.auth-form-panel > div:first-child { text-align: left; }
+.auth-form-panel h1 { font: 400 2.5rem/1.1 Georgia, serif; letter-spacing: -.04em; }
+.auth-form-panel > div:first-child > p { font-size: .9rem; line-height: 1.6; margin-top: .5rem; }
+.auth-form-panel label { font-size: .875rem; }
+@media (min-width: 900px) {
+  .practice-auth { display: grid; grid-template-columns: minmax(0, 33rem) minmax(0, 32rem); gap: clamp(2rem, 6vw, 6rem); align-content: center; padding-inline: 3rem; }
+  .practice-auth::before { content: ""; width: 100%; aspect-ratio: .84; border-radius: 7rem .7rem .7rem .7rem; background: url('/practice-interior.jpg') center/cover; }
+  .practice-auth .auth-form-panel { justify-self: center; max-width: 29rem; }
+}
+.workspace-menu, .admin-nav {
+  background: #173f34;
+  color: #eff6ed;
+}
+.workspace-links {
+  display: flex;
+  gap: .3rem;
+  max-width: 80rem;
+  padding: .5rem 2rem;
+  margin-inline: auto;
+}
+.workspace-link, .admin-links button {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .65rem .85rem;
+  border-radius: .6rem;
+  font-size: .875rem;
+  font-weight: 500;
+  color: #e1ebe3;
+}
+.workspace-link:hover, .admin-links button:hover { background: #2b5548; }
+.workspace-link[aria-current="page"], .admin-links button[aria-current="page"] {
+  background: #dfecce;
+  color: #173c31;
+  font-weight: 650;
+}
+.workspace-menu :focus-visible, .admin-nav :focus-visible { outline: 2px solid #c7dca9; outline-offset: 2px; }
+.workspace-toggle { display: none; }
+.practice-summary {
+  background: #173f34;
+  color: #f4f8ed;
+  border-radius: 1.25rem;
+}
+.practice-summary h1, .admin-heading h1 {
+  font: 400 clamp(2rem, 3.5vw, 3rem)/1.1 Georgia, serif;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.practice-summary h1 { color: #f4f8ed; }
+.practice-summary h1 + p { color: #d7e4d8; }
+.summary-sync { margin-top: .45rem; font-size: .8rem; color: #bbd0c1; }
+.summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.35rem; }
+.summary-actions a { padding: .7rem 1rem; border-radius: .6rem; font-weight: 600; font-size: .875rem; }
+.summary-actions a:first-child { background: #e0edce; color: #163c30; }
+.summary-actions a:hover { text-decoration: underline; }
+.admin-layout {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+  width: min(calc(100% - 3rem), 76rem);
+  margin: 2rem auto;
+}
+.admin-nav { position: sticky; top: 5rem; padding: 1rem; border-radius: 1rem; }
+.admin-nav label { display: block; margin: .35rem .75rem 1rem; font-size: .8rem; color: #cbdccc; font-weight: 600; }
+.admin-links { display: grid; gap: .3rem; }
+.admin-links button { min-height: 44px; text-align: left; cursor: pointer; }
+.admin-nav select { display: none; }
+.admin-content { min-width: 0; }
+.admin-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--color-border); }
+.admin-heading p { font-size: .92rem; line-height: 1.55; margin-top: .5rem; color: var(--color-text-secondary); }
+.admin-heading input { background: var(--color-card-bg); border: 1px solid var(--color-border); border-radius: .6rem; padding: .65rem .85rem; max-width: 100%; font-size: .875rem; }
+.admin-content table { font-size: .86rem; }
+.admin-content th { background: var(--color-bg); white-space: nowrap; font-weight: 600; }
+.admin-content tbody tr:hover { background: var(--color-bg); }
+.admin-content section h2 { font-size: 1rem; }
+@media (max-width: 1020px) {
+  .workspace-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: .8rem 1rem; min-height: 44px; font-size: .875rem; }
+  .workspace-toggle span span { margin-left: .45rem; }
+  .workspace-links { display: none; padding: .25rem .75rem .75rem; }
+  .workspace-links[data-open="true"] { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 800px) {
+  .admin-layout { grid-template-columns: minmax(0, 1fr); width: calc(100% - 2rem); margin-block: 1rem; }
+  .admin-nav { position: static; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .65rem .8rem; }
+  .admin-nav label { margin: 0; }
+  .admin-nav select { display: block; background: #e0edce; color: #173c31; border-radius: .45rem; padding: .65rem; font-size: .875rem; }
+  .admin-links { display: none; }
+}
+
+.workspace-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--color-card-bg);
+}
+.workspace-metrics > div {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: clamp(1rem, 2vw, 1.65rem);
+}
+.workspace-metrics > div + div { border-left: 1px solid var(--color-border); }
+.workspace-metrics > div > div:first-child { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: .55rem; }
+.workspace-metrics > div > div:first-child > span:last-child:not(:first-child) { width: 1.8rem; height: 1.8rem; border-radius: .5rem; }
+.workspace-metrics > div > div:nth-child(2) { font-variant-numeric: tabular-nums; }
+.workspace-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 1.1rem;
+}
+.workspace-search, .workspace-filter select {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: .65rem;
+}
+.workspace-search {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  width: min(100%, 25rem);
+  padding-inline: .85rem;
+  color: var(--color-text-secondary);
+}
+.workspace-search input { min-width: 0; width: 100%; min-height: 44px; font-size: .875rem; color: var(--color-text-primary); outline: none; }
+.workspace-search:focus-within, .workspace-filter select:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.workspace-filter { display: flex; align-items: center; gap: .6rem; font-size: .875rem; color: var(--color-text-secondary); }
+.workspace-filter select { min-height: 44px; padding: .5rem .75rem; color: var(--color-text-primary); }
+.workspace-table td { overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+  .workspace-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace-metrics > div:nth-child(3) { border-left: 0; }
+  .workspace-metrics > div:nth-child(n+3) { border-top: 1px solid var(--color-border); }
+}
+@media (max-width: 700px) {
+  .workspace-table, .workspace-table tbody, .workspace-table tr, .workspace-table td { display: block; }
+  .workspace-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .workspace-table tr { padding: .6rem 1rem 1rem; }
+  .workspace-table td[data-label] {
+    position: relative;
+    min-height: 2.25rem;
+    padding: .55rem 0 .55rem 38%;
+    text-align: left;
+    font-size: .85rem;
+  }
+  .workspace-table td[data-label]::before {
+    position: absolute;
+    left: 0;
+    width: 35%;
+    top: .65rem;
+    content: attr(data-label);
+    color: var(--color-text-secondary);
+    font-size: .75rem;
+    font-weight: 550;
+  }
+  .workspace-table td[data-label]:first-child {
+    padding: .6rem 0 .8rem;
+    margin-bottom: .35rem;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 1rem;
+  }
+  .workspace-table td:first-child::before { content: none; }
+  .workspace-filters { flex-wrap: wrap; gap: .65rem; }
+  .workspace-search { width: 100%; }
+  .workspace-filter { width: 100%; }
+  .workspace-filter select { flex: 1; }
+}
+@media (max-width: 440px) {
+  .workspace-metrics > div > div:first-child { align-items: flex-start; flex-direction: column-reverse; }
+}

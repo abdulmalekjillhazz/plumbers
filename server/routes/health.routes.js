@@ -15,7 +15,7 @@ router.get('/', (req, res) => {
     status: 'healthy',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
-    service: 'ReviewPilot API',
+    service: 'ReviewGrin API',
   });
 });
 

@@ -137,7 +137,7 @@ export const extractIntentAndMatchServices = async ({ userMessage, history = [] 
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
 
-  // If no strict match but listed services exist, also surface up to 3 general regex matches if possible
+  // If user asked generally (e.g. "what services are available") or no strict hit, show available services
   let matches = scored;
   if (matches.length === 0 && keywords.length > 0) {
     const pattern = new RegExp(keywords.map(escapeRegex).join('|'), 'i');
@@ -150,6 +150,19 @@ export const extractIntentAndMatchServices = async ({ userMessage, history = [] 
         score: 1,
         reasons: ['Related service match'],
       }));
+  }
+  if (matches.length === 0 && listedServices.length > 0) {
+    const isGeneralBrowse = /service|services|help|available|list|option|khujchi|ki ki|ache|dekhao|show/i.test(
+      userMessage
+    );
+    if (isGeneralBrowse) {
+      matches = listedServices.slice(0, 4).map((svc) => ({
+        svc,
+        org: svc.organizationId,
+        score: 1,
+        reasons: ['Available in marketplace'],
+      }));
+    }
   }
 
   const suggestedProviders = matches.map(({ svc, org, reasons }) => ({

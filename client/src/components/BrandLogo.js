@@ -8,14 +8,14 @@ export default function BrandLogo({ size = 36, className = "" }) {
     >
       <img
         src="/logo-light.svg"
-        alt="ReviewPilot"
+        alt="ReviewGrin"
         width={size}
         height={size}
         className="block dark:hidden w-full h-full object-contain"
       />
       <img
         src="/logo-dark.svg"
-        alt="ReviewPilot"
+        alt="ReviewGrin"
         width={size}
         height={size}
         className="hidden dark:block w-full h-full object-contain"

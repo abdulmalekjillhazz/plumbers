@@ -19,7 +19,7 @@ export const getOAuthClient = (req = null) => {
 };
 
 const getStateSecret = () => {
-  return process.env.JWT_SECRET || 'reviewpilot-oauth-state-fallback';
+  return process.env.JWT_SECRET || 'reviewgrin-oauth-state-fallback';
 };
 
 /**

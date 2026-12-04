@@ -11,6 +11,8 @@ import Badge from "../../../components/ui/Badge";
 import Toast from "../../../components/ui/Toast";
 import EmptyState from "../../../components/ui/EmptyState";
 import BrandLogo from "../../../components/BrandLogo";
+import WorkspaceNav from "../../../components/WorkspaceNav";
+import { InboxIcon, EditIcon } from "../../../components/ui/Icons";
 
 export default function ProviderInboxPage() {
   const router = useRouter();
@@ -36,15 +38,15 @@ export default function ProviderInboxPage() {
       const res = await api.get("/chat/conversations");
       const list = res.data?.data?.conversations || [];
       setConversations(list);
-      if (list.length > 0 && !selectedId) {
-        setSelectedId(list[0]._id);
+      if (list.length > 0) {
+        setSelectedId((prev) => prev || list[0]._id);
       }
     } catch (err) {
       setToast({ message: getApiErrorMessage(err), type: "error" });
     } finally {
       setLoadingList(false);
     }
-  }, [selectedId]);
+  }, []);
 
   const loadMessages = useCallback(async (convId) => {
     if (!convId) return;
@@ -172,7 +174,16 @@ export default function ProviderInboxPage() {
             setActiveConversation(msgRes.data.data.conversation);
           }
           if (msgRes.data?.data?.messages) {
-            setMessages(msgRes.data.data.messages);
+            const incoming = msgRes.data.data.messages;
+            setMessages((prev) => {
+              if (
+                prev.length === incoming.length &&
+                prev[prev.length - 1]?._id === incoming[incoming.length - 1]?._id
+              ) {
+                return prev;
+              }
+              return incoming;
+            });
           }
         }
       } catch {
@@ -268,7 +279,7 @@ export default function ProviderInboxPage() {
       />
 
       <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-[#161B22]/90 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap gap-2 items-center justify-between">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <BrandLogo size={36} />
@@ -276,24 +287,6 @@ export default function ProviderInboxPage() {
                 {organization?.name || "Provider"}
               </span>
             </Link>
-
-            <nav className="hidden md:flex items-center gap-1 text-xs font-semibold">
-              <Link href="/dashboard" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Overview
-              </Link>
-              <Link href="/dashboard/inbox" className="px-3 py-1.5 rounded-xl bg-[#0FB5A6]/10 text-[#0FB5A6] dark:bg-[#0FB5A6]/20">
-                Live Inbox
-              </Link>
-              <Link href="/dashboard/services" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Services
-              </Link>
-              <Link href="/dashboard/reviews" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Reviews
-              </Link>
-              <Link href="/dashboard/settings" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Settings
-              </Link>
-            </nav>
           </div>
 
           <Link href="/dashboard/services">
@@ -302,6 +295,7 @@ export default function ProviderInboxPage() {
             </Button>
           </Link>
         </div>
+        <WorkspaceNav />
       </header>
 
       <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 md:grid-cols-12 gap-6">
@@ -356,9 +350,9 @@ export default function ProviderInboxPage() {
           {!activeConversation ? (
             <div className="flex-1 flex items-center justify-center p-8">
               <EmptyState
-                icon="📥"
+                icon={<InboxIcon className="w-5 h-5" />}
                 title="Provider Live Chat Inbox"
-                description="When customers find your services through AI Concierge and click Connect, their live messages will appear here in real time."
+                description="When customers choose one of your listed services and start a conversation, their messages appear here."
               />
             </div>
           ) : (
@@ -383,7 +377,7 @@ export default function ProviderInboxPage() {
 
               {activeConversation.aiContextSummary && (
                 <div className="mx-6 mt-4 p-3.5 rounded-2xl bg-[#0FB5A6]/10 border border-[#0FB5A6]/25 text-xs text-slate-700 dark:text-slate-200">
-                  <span className="font-bold text-[#0FB5A6]">AI Handoff Summary: </span>
+                  <span className="font-bold text-[#0FB5A6]">Request Summary: </span>
                   {activeConversation.aiContextSummary}
                 </div>
               )}
@@ -438,7 +432,8 @@ export default function ProviderInboxPage() {
                     loading={draftingAi}
                     onClick={handleDraftWithAi}
                   >
-                    ✨ Draft Reply with AI
+                    <EditIcon className="w-3.5 h-3.5" />
+                    Suggest reply
                   </Button>
                 </div>
                 <div className="flex items-center gap-3">

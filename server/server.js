@@ -26,10 +26,12 @@ import onboardingRoutes from './routes/onboarding.routes.js';
 import serviceRoutes from './routes/service.routes.js';
 import chatRoutes from './routes/chat.routes.js';
 import usageRoutes from './routes/usage.routes.js';
+import adminRoutes from './routes/admin.routes.js';
 
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 const httpServer = http.createServer(app);
 const allowedOrigins = getAllowedOrigins();
 
@@ -64,6 +66,14 @@ app.use(
   })
 );
 
+// Express 5 leaves req.body undefined on bodyless POST/PATCH requests; normalize to {}
+app.use((req, res, next) => {
+  if (req.body === undefined) {
+    req.body = {};
+  }
+  next();
+});
+
 app.use(...sanitizeMiddleware);
 
 // Rate limiting on API routes
@@ -90,7 +100,7 @@ app.use('/api', async (req, res, next) => {
 app.get('/', (req, res) => {
   res.json({
     success: true,
-    service: 'ReviewPilot API',
+    service: 'ReviewGrin API',
     status: 'running',
     health: '/api/health',
   });
@@ -110,6 +120,7 @@ app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/usage', usageRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api/demo', demoRoutes);
 
 // Error handlers
@@ -121,7 +132,7 @@ if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   connectDB().catch((err) => console.error('Initial DB connection failed:', err.message));
   const io = initSocketServer(httpServer);
   app.set('io', io);
-  httpServer.listen(PORT, () => console.log(`[ReviewPilot Server] Running on port ${PORT} (HTTP + Socket.io)`));
+  httpServer.listen(PORT, () => console.log(`[ReviewGrin Server] Running on port ${PORT} (HTTP + Socket.io)`));
 }
 
 export default app;

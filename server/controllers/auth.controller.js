@@ -12,6 +12,14 @@ import { getPrimaryClientUrl, getApiBaseUrl, getAllowedClientOrigins } from '../
 
 const cleanEnv = (val) => (val ? String(val).replace(/^["']|["']$/g, '').trim() : '');
 
+const isSuperAdminEmail = (email) => {
+  const list = (process.env.SUPERADMIN_EMAILS || process.env.SUPERADMIN_EMAIL || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return Boolean(email && list.includes(String(email).trim().toLowerCase()));
+};
+
 const getGoogleLoginRedirectUri = (req = null) =>
   cleanEnv(process.env.GOOGLE_LOGIN_REDIRECT_URI) ||
   `${getApiBaseUrl(req)}/api/auth/google/callback`;
@@ -73,7 +81,11 @@ export const registerUser = async (req, res, next) => {
       return res.status(409).json({ success: false, message: 'This email is already registered.' });
     }
 
-    let assignedRole = accountType === 'customer' ? 'customer' : 'owner';
+    let assignedRole = isSuperAdminEmail(email)
+      ? 'superadmin'
+      : accountType === 'customer'
+        ? 'customer'
+        : 'owner';
     let assignedOrgId = null;
 
     // Check invitation if supplied
@@ -178,10 +190,15 @@ export const loginUser = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
-    // Reset failed login counter on success
+    const resetLoginRole = user.role;
     user.failedLoginAttempts = 0;
     user.lockUntil = null;
     user.lastLoginAt = new Date();
+    if (isSuperAdminEmail(user.email)) {
+      user.role = 'superadmin';
+    } else {
+      user.role = resetLoginRole;
+    }
     await user.save();
 
     const token = generateToken(user._id);
@@ -264,7 +281,7 @@ export const forgotPassword = async (req, res, next) => {
 
     await sendEmail({
       to: user.email,
-      subject: 'Reset your ReviewPilot password',
+      subject: 'Reset your ReviewGrin password',
       html: `
         <div style="font-family:'Poppins',sans-serif,Arial;max-width:560px;margin:0 auto;padding:24px;border:1px solid #E2E8F0;border-radius:16px;background:#ffffff">
           <h2 style="color:#0A2540;margin-top:0">Password Reset Request</h2>
@@ -407,13 +424,16 @@ export const handleGoogleLoginCallback = async (req, res) => {
       }
 
       const isCustomerSignup = statePayload.intent === 'signup' && statePayload.accountType === 'customer';
+      const roleForNewGoogleUser = isSuperAdminEmail(email)
+        ? 'superadmin'
+        : invitation?.role || (isCustomerSignup ? 'customer' : 'owner');
       user = await User.create({
         name: googleUser.name || email.split('@')[0],
         email,
         googleId,
         avatar: googleUser.picture || '',
         provider: 'google',
-        role: invitation?.role || (isCustomerSignup ? 'customer' : 'owner'),
+        role: roleForNewGoogleUser,
         organizationId: invitation?.organizationId,
       });
 
@@ -421,13 +441,14 @@ export const handleGoogleLoginCallback = async (req, res) => {
         invitation.status = 'accepted';
         invitation.acceptedAt = new Date();
         await invitation.save();
-      } else if (!isCustomerSignup) {
+      } else if (roleForNewGoogleUser === 'owner') {
         await createOwnerWorkspace(user);
       }
     } else {
       user.googleId = googleId;
       if (googleUser.picture) user.avatar = googleUser.picture;
       user.provider = 'google';
+      if (isSuperAdminEmail(email)) user.role = 'superadmin';
       await user.save();
     }
 

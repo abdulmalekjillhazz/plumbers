@@ -14,6 +14,7 @@ import Modal from '../../../components/ui/Modal';
 import EmptyState from '../../../components/ui/EmptyState';
 import { TableSkeleton } from '../../../components/ui/LoadingSkeleton';
 import BrandLogo from '../../../components/BrandLogo';
+import WorkspaceNav from '../../../components/WorkspaceNav';
 
 export default function TeamManagementPage() {
   const router = useRouter();
@@ -155,35 +156,14 @@ export default function TeamManagementPage() {
 
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-[#161B22]/90 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 min-h-16 py-2">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <BrandLogo size={36} />
               <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">
-                ReviewPilot
+                ReviewGrin
               </span>
             </Link>
-
-            <nav className="hidden md:flex items-center gap-1 text-xs font-semibold">
-              <Link href="/dashboard" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Overview
-              </Link>
-              <Link href="/dashboard/reviews" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Reviews
-              </Link>
-              <Link href="/dashboard/review-requests" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Requests
-              </Link>
-              <Link href="/dashboard/analytics" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Analytics
-              </Link>
-              <Link href="/dashboard/team" className="px-3 py-1.5 rounded-xl bg-[#0FB5A6]/10 text-[#0FB5A6] dark:bg-[#0FB5A6]/20">
-                Team
-              </Link>
-              <Link href="/dashboard/settings" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Settings
-              </Link>
-            </nav>
           </div>
 
           {isOwner && (
@@ -192,16 +172,17 @@ export default function TeamManagementPage() {
             </Button>
           )}
         </div>
+        <WorkspaceNav />
       </header>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <div>
           <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Practice Team
+            Your team
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Manage practice administrators and staff members who collaborate on review drafting and patient invitations.
+            Invite teammates and manage who can work in your practice account.
           </p>
         </div>
 
@@ -322,7 +303,7 @@ export default function TeamManagementPage() {
       <Modal
         isOpen={inviteModalOpen}
         onClose={() => setInviteModalOpen(false)}
-        title="Invite Practice Team Member"
+        title="Invite Your team Member"
         description="Send a secure invitation to an administrator or staff member."
       >
         <form onSubmit={handleCreateInvite} className="space-y-4">

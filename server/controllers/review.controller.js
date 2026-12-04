@@ -203,7 +203,7 @@ export const generateAIResponse = async (req, res, next) => {
     }
 
     const organization = await Organization.findById(orgId);
-    const tone = req.body.tone || organization.aiTone || 'Warm';
+    const tone = req.body?.tone || organization.aiTone || 'Warm';
 
     const suggestedResponse = await generateReviewResponse({
       businessName: organization.name,

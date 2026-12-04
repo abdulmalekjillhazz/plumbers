@@ -71,7 +71,7 @@ export const createConversation = async (req, res, next) => {
       });
     }
 
-    const { title, organizationId, serviceId } = req.body;
+    const { title, organizationId, serviceId } = req.body || {};
 
     let convData = {
       customerId: req.user._id,
@@ -197,7 +197,7 @@ export const getConversationMessages = async (req, res, next) => {
 
 export const sendAiDiscoveryMessage = async (req, res, next) => {
   try {
-    const { content } = req.body;
+    const { content } = req.body || {};
     if (!content || !content.trim()) {
       return res.status(400).json({ success: false, message: 'Message content is required.' });
     }
@@ -269,7 +269,7 @@ export const sendAiDiscoveryMessage = async (req, res, next) => {
 
 export const connectToProvider = async (req, res, next) => {
   try {
-    const { organizationId, serviceId } = req.body;
+    const { organizationId, serviceId } = req.body || {};
     if (!organizationId) {
       return res.status(400).json({ success: false, message: 'organizationId is required.' });
     }
@@ -363,7 +363,7 @@ export const connectToProvider = async (req, res, next) => {
 
 export const sendLiveMessage = async (req, res, next) => {
   try {
-    const { content } = req.body;
+    const { content } = req.body || {};
     if (!content || !content.trim()) {
       return res.status(400).json({ success: false, message: 'Message content is required.' });
     }
@@ -484,7 +484,7 @@ export const draftProviderReply = async (req, res, next) => {
 
 export const updateConversationStatus = async (req, res, next) => {
   try {
-    const { status } = req.body;
+    const { status } = req.body || {};
     if (!['active', 'resolved'].includes(status)) {
       return res.status(400).json({ success: false, message: 'Invalid conversation status.' });
     }

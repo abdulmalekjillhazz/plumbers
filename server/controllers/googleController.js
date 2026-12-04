@@ -208,7 +208,7 @@ export const selectLocation = async (req, res, next) => {
 
 export const syncReviews = async (req, res, next) => {
   try {
-    let { locationId } = req.body;
+    let { locationId } = req.body || {};
     const orgId = req.user.organizationId;
 
     if (!locationId) {
@@ -241,7 +241,7 @@ export const syncReviews = async (req, res, next) => {
 export const publishResponse = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { responseText } = req.body;
+    const { responseText } = req.body || {};
 
     if (!responseText || !responseText.trim()) {
       return res.status(400).json({ success: false, message: 'Response text is required' });

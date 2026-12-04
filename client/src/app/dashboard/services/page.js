@@ -13,6 +13,8 @@ import Modal from "../../../components/ui/Modal";
 import Toast from "../../../components/ui/Toast";
 import EmptyState from "../../../components/ui/EmptyState";
 import BrandLogo from "../../../components/BrandLogo";
+import WorkspaceNav from "../../../components/WorkspaceNav";
+import { WrenchIcon } from "../../../components/ui/Icons";
 
 export default function ProviderServicesPage() {
   const router = useRouter();
@@ -123,35 +125,21 @@ export default function ProviderServicesPage() {
       />
 
       <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-[#161B22]/90 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap gap-2 items-center justify-between">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <BrandLogo size={36} />
               <span className="font-extrabold text-base text-slate-900 dark:text-white">
-                ReviewPilot
+                ReviewGrin
               </span>
             </Link>
-
-            <nav className="hidden md:flex items-center gap-1 text-xs font-semibold">
-              <Link href="/dashboard" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Overview
-              </Link>
-              <Link href="/dashboard/inbox" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Live Inbox
-              </Link>
-              <Link href="/dashboard/services" className="px-3 py-1.5 rounded-xl bg-[#0FB5A6]/10 text-[#0FB5A6] dark:bg-[#0FB5A6]/20">
-                Services
-              </Link>
-              <Link href="/dashboard/settings" className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-                Settings
-              </Link>
-            </nav>
           </div>
 
           <Button size="sm" onClick={() => setModalOpen(true)}>
             + Add Service
           </Button>
         </div>
+        <WorkspaceNav />
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -160,7 +148,7 @@ export default function ProviderServicesPage() {
             Service Catalog
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Add your services here so the AI Concierge can match customers to your business for live chat.
+            List the services your team offers so customers can discover and chat with you directly.
           </p>
         </div>
 
@@ -168,9 +156,9 @@ export default function ProviderServicesPage() {
           <div className="py-12 text-center text-xs text-slate-400">Loading services...</div>
         ) : services.length === 0 ? (
           <EmptyState
-            icon="🛠️"
+            icon={<WrenchIcon className="w-5 h-5" />}
             title="No services listed yet"
-            description="Create your first service offering so users searching with AI can discover and connect with your team."
+            description="Create your first service offering so customers searching the directory can connect with your team."
             actionLabel="Add Your First Service"
             onAction={() => setModalOpen(true)}
           />
@@ -224,7 +212,7 @@ export default function ProviderServicesPage() {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Add Service Offering"
-        description="Customers searching via AI Concierge will be matched to active services."
+        description="Active services appear in customer search results and can receive live chat inquiries."
       >
         <form onSubmit={handleCreateService} className="space-y-4">
           <Input

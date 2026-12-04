@@ -13,7 +13,7 @@ const getEncryptionKey = () => {
   }
 
   // Fallback key derivation for local/test environments when ENCRYPTION_KEY is not explicitly set
-  const fallbackSeed = process.env.JWT_SECRET || 'reviewpilot-dev-encryption-fallback';
+  const fallbackSeed = process.env.JWT_SECRET || 'reviewgrin-dev-encryption-fallback';
   return crypto.createHash('sha256').update(fallbackSeed).digest();
 };
 

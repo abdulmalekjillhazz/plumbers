@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import api, { getApiErrorMessage } from '../../../lib/api';
 import { useAuthStore } from '../../../store/authStore';
 import Button from '../../../components/ui/Button';
@@ -11,6 +12,9 @@ import Toast from '../../../components/ui/Toast';
 import EmptyState from '../../../components/ui/EmptyState';
 import { TableSkeleton } from '../../../components/ui/LoadingSkeleton';
 import BrandLogo from '../../../components/BrandLogo';
+import { MessageIcon, EditIcon } from '../../../components/ui/Icons';
+import WorkspaceFilters from '../../../components/WorkspaceFilters';
+import WorkspaceNav from '../../../components/WorkspaceNav';
 
 const FILTERS = [
   { id: 'all', label: 'All Reviews' },
@@ -22,10 +26,23 @@ const FILTERS = [
 ];
 
 export default function ReviewsManagementPage() {
+  return <Suspense fallback={<TableSkeleton rows={4} />}><ReviewsContent /></Suspense>;
+}
+
+function ReviewsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, organization } = useAuthStore();
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeFilter, setActiveFilter] = useState('all');
+  const status = searchParams.get('status');
+  const activeFilter = FILTERS.some((filter) => filter.id === status) ? status : 'all';
+  function setActiveFilter(filter) {
+    const url = new URL(window.location.href);
+    if (filter === 'all') url.searchParams.delete('status');
+    else url.searchParams.set('status', filter);
+    window.history.replaceState(null, '', url);
+  }
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -40,38 +57,41 @@ export default function ReviewsManagementPage() {
   const [savingAction, setSavingAction] = useState(false);
   const [toast, setToast] = useState({ message: '', type: 'info' });
 
-  const fetchReviews = useCallback(async () => {
-    try {
-      const params = {
-        page: currentPage,
-        limit: 10,
-        sort: '-reviewDate',
-      };
-
-      if (activeFilter !== 'all') {
-        params.status = activeFilter;
-      }
-      if (searchQuery.trim()) {
-        params.search = searchQuery.trim();
-      }
-
-      const res = await api.get('/reviews', { params });
-      const data = res.data.data;
-      setReviews(data.reviews || []);
-      setTotalPages(data.pagination?.pages || 1);
-      setTotalCount(data.pagination?.total || 0);
-    } catch (err) {
-      setToast({ message: getApiErrorMessage(err), type: 'error' });
-    } finally {
-      setLoading(false);
-    }
-  }, [activeFilter, currentPage, searchQuery]);
+  const [loadError, setLoadError] = useState('');
+  const [revision, setRevision] = useState(0);
+  const filtered = activeFilter !== 'all' || Boolean(searchQuery.trim());
 
   useEffect(() => {
-    // This callback only updates React state after its API request settles.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchReviews();
-  }, [fetchReviews]);
+    const controller = new AbortController();
+    async function loadReviews() {
+      setLoading(true);
+      setLoadError('');
+      try {
+        const params = { page: currentPage, limit: 10, sort: '-reviewDate' };
+        if (activeFilter !== 'all') params.status = activeFilter;
+        if (searchQuery.trim()) params.search = searchQuery.trim();
+        const res = await api.get('/reviews', { params, signal: controller.signal });
+        if (controller.signal.aborted) return;
+        const data = res.data.data;
+        setReviews(data.reviews || []);
+        setTotalPages(data.pagination?.pages || 1);
+        setTotalCount(data.pagination?.total || 0);
+      } catch (err) {
+        if (!controller.signal.aborted) setLoadError(getApiErrorMessage(err));
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    const timer = setTimeout(loadReviews, searchQuery.trim() ? 250 : 0);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [activeFilter, currentPage, searchQuery, revision]);
+
+  function refreshReviews() {
+    setRevision((value) => value + 1);
+  }
 
   // Open response modal
   const handleOpenReplyModal = (review) => {
@@ -113,7 +133,7 @@ export default function ReviewsManagementPage() {
       });
       setToast({ message: 'Response draft saved locally.', type: 'success' });
       setModalOpen(false);
-      fetchReviews();
+      refreshReviews();
     } catch (err) {
       setToast({ message: getApiErrorMessage(err), type: 'error' });
     } finally {
@@ -140,7 +160,7 @@ export default function ReviewsManagementPage() {
         type: 'success',
       });
       setModalOpen(false);
-      fetchReviews();
+      refreshReviews();
     } catch (err) {
       setToast({ message: getApiErrorMessage(err), type: 'error' });
     } finally {
@@ -158,53 +178,14 @@ export default function ReviewsManagementPage() {
 
       {/* Top Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-[#161B22]/90 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 min-h-16 py-2">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <BrandLogo size={36} />
               <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">
-                ReviewPilot
+                ReviewGrin
               </span>
             </Link>
-
-            <nav className="hidden md:flex items-center gap-1 text-xs font-semibold">
-              <Link
-                href="/dashboard"
-                className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                Overview
-              </Link>
-              <Link
-                href="/dashboard/reviews"
-                className="px-3 py-1.5 rounded-xl bg-[#0FB5A6]/10 text-[#0FB5A6] dark:bg-[#0FB5A6]/20"
-              >
-                Reviews
-              </Link>
-              <Link
-                href="/dashboard/review-requests"
-                className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                Requests
-              </Link>
-              <Link
-                href="/dashboard/analytics"
-                className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                Analytics
-              </Link>
-              <Link
-                href="/dashboard/team"
-                className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                Team
-              </Link>
-              <Link
-                href="/dashboard/settings"
-                className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                Settings
-              </Link>
-            </nav>
           </div>
 
           <div className="flex items-center gap-3">
@@ -215,66 +196,50 @@ export default function ReviewsManagementPage() {
             </Link>
           </div>
         </div>
+        <WorkspaceNav />
       </header>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div>
           <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Patient Reviews
+            Patient reviews
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Manage feedback, draft healthcare-compliant AI responses, and publish replies directly to your Google Business Profile.
+            Read what people are saying about your practice. Open a review to write a reply or pick up a saved draft.
           </p>
         </div>
 
-        {/* Filters and Search Bar */}
-        <div className="bg-white dark:bg-[#161B22] p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-2 sm:pb-0">
-            {FILTERS.map((f) => (
-              <button
-                key={f.id}
-                onClick={() => {
-                  setActiveFilter(f.id);
-                  setCurrentPage(1);
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
-                  activeFilter === f.id
-                    ? 'bg-[#0FB5A6] text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Search box */}
-          <div className="relative w-full sm:w-72">
-            <input
-              type="text"
-              placeholder="Search reviewer or keywords..."
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-700/80 rounded-2xl px-4 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-[#0FB5A6]"
-            />
-          </div>
-        </div>
+        <WorkspaceFilters
+          label="Filter reviews"
+          options={FILTERS}
+          value={activeFilter}
+          onFilter={(value) => {
+            setActiveFilter(value);
+            setCurrentPage(1);
+          }}
+          query={searchQuery}
+          onSearch={(value) => {
+            setSearchQuery(value);
+            setCurrentPage(1);
+          }}
+          placeholder="Search by name or keyword"
+        />
 
         {/* Reviews List */}
         {loading ? (
           <TableSkeleton rows={5} />
+        ) : loadError ? (
+          <EmptyState title="We couldn’t load your reviews" description={loadError} actionLabel="Try again" onAction={refreshReviews} />
         ) : reviews.length === 0 ? (
           <EmptyState
-            icon="💬"
-            title="No reviews match your filter"
-            description="Try changing the filter or search query, or synchronize reviews from your Google Business Profile."
-            actionLabel="Reset Filters"
+            icon={<MessageIcon />}
+            title={filtered ? 'No matching reviews' : 'Your Google reviews will appear here'}
+            description={filtered ? 'Try another name or keyword, or clear the filters to see all reviews.' : 'Check your Google Business Profile connection in Settings, then sync your reviews from the overview.'}
+            actionLabel={filtered ? 'Clear filters' : 'Open settings'}
             onAction={() => {
+              if (!filtered) return router.push('/dashboard/settings');
+              setCurrentPage(1);
               setActiveFilter('all');
               setSearchQuery('');
             }}
@@ -321,9 +286,9 @@ export default function ReviewsManagementPage() {
                       }`}
                     >
                       <div className="font-bold mb-1 flex items-center gap-2">
-                        {rev.publishStatus === 'published' && '✓ Published on Google Maps:'}
-                        {rev.publishStatus === 'draft' && '📝 Local Draft (Not yet live on Google):'}
-                        {rev.publishStatus === 'failed' && '⚠️ Publication Failed (Needs Retry):'}
+                        {rev.publishStatus === 'published' && 'Published on Google Maps:'}
+                        {rev.publishStatus === 'draft' && 'Local Draft (Not yet live on Google):'}
+                        {rev.publishStatus === 'failed' && 'Publication Failed (Needs Retry):'}
                       </div>
                       <p>&ldquo;{rev.responseText}&rdquo;</p>
                       {rev.publishError && (
@@ -365,7 +330,7 @@ export default function ReviewsManagementPage() {
                       ? 'Retry Publication'
                       : rev.responseStatus === 'responded'
                       ? 'Edit Response'
-                      : 'Reply with AI'}
+                      : 'Write Reply'}
                   </Button>
                 </div>
               </div>
@@ -427,7 +392,7 @@ export default function ReviewsManagementPage() {
             {/* Tone selector */}
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                AI Voice:
+                Tone:
               </span>
               <div className="flex gap-1.5">
                 {['Warm', 'Professional', 'Friendly', 'Concise'].map((t) => (
@@ -437,7 +402,7 @@ export default function ReviewsManagementPage() {
                     onClick={() => setSelectedTone(t)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
                       selectedTone === t
-                        ? 'bg-[#0FB5A6] text-white'
+                        ? 'bg-teal-800 text-white'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                     }`}
                   >
@@ -454,7 +419,8 @@ export default function ReviewsManagementPage() {
               onClick={handleGenerateAi}
               className="w-full"
             >
-              ✨ Generate Compliant Draft
+              <EditIcon className="w-3.5 h-3.5" />
+              Suggest compliant reply
             </Button>
 
             <div>

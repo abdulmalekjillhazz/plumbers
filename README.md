@@ -1,6 +1,6 @@
-# ReviewPilot — AI-Powered Reputation Management SaaS for Dental Practices
+# ReviewGrin — AI-Powered Reputation & Service Live Chat SaaS
 
-ReviewPilot is a production-grade multi-tenant SaaS application designed to help dental practices manage verified Google reviews, draft healthcare-compliant AI replies, dispatch automated patient review invitations via email and SMS, monitor practice sentiment, and manage subscription billing.
+ReviewGrin is a production-grade multi-tenant SaaS application designed to help service providers and businesses manage verified Google reviews, draft compliant AI replies, dispatch automated review invitations via email and SMS, connect customers with service providers via AI-powered live chat, and manage subscription billing.
 
 ---
 
@@ -87,7 +87,7 @@ API_URL=http://localhost:5000
 CLIENT_URL=http://localhost:3000
 
 # Database
-MONGODB_URI=mongodb://localhost:27017/reviewpilot
+MONGODB_URI=mongodb://localhost:27017/reviewgrin
 
 # Security & Cryptography
 JWT_SECRET=your_jwt_secret_minimum_32_characters
@@ -139,7 +139,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000/api
    - **Google My Business API** / **My Business Reviews API** (`mybusinessreviews.googleapis.com`)
    - **Google People API / OAuth2 API** (for Google Login)
 4. Configure the **OAuth Consent Screen**:
-   - Application Name: *ReviewPilot*
+   - Application Name: *ReviewGrin*
    - Authorized Domains: *yourdomain.com*
    - Scopes: `https://www.googleapis.com/auth/business.manage`, `openid`, `email`, `profile`
 5. Create **OAuth 2.0 Client ID (Web Application)**:

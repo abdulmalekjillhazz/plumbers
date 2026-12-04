@@ -65,7 +65,9 @@ function LoginForm() {
     try {
       setSubmitting(true);
       const loggedInUser = await login(email.trim().toLowerCase(), password);
-      if (loggedInUser?.role === 'customer') {
+      if (loggedInUser?.role === 'superadmin') {
+        router.replace('/admin');
+      } else if (loggedInUser?.role === 'customer') {
         router.replace('/chat');
       } else {
         router.replace('/dashboard');
@@ -128,23 +130,23 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F7FAFD] dark:bg-[#0D1117] px-4 py-12">
+    <div className="practice-auth min-h-screen flex items-center justify-center bg-[#F7FAFD] dark:bg-[#0D1117] px-4 py-12">
       <Toast
         message={toast.message}
         type={toast.type}
         onClose={() => setToast({ message: '', type: 'info' })}
       />
 
-      <div className="w-full max-w-md bg-white dark:bg-[#161B22] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-xl">
+      <div className="auth-form-panel w-full max-w-md bg-white dark:bg-[#161B22] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-xl">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center justify-center mb-3">
-            <BrandLogo size={46} />
+            <BrandLogo size={36} /><span className="ml-2 font-semibold tracking-tight">ReviewGrin</span>
           </Link>
           <h1 className="text-xl font-black text-slate-900 dark:text-white">
-            Sign In to ReviewPilot
+            Welcome back
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Access your practice reputation dashboard and AI tools
+            Sign in to pick up where you left off.
           </p>
         </div>
 

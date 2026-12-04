@@ -88,12 +88,12 @@ export const createInvitation = async (req, res, next) => {
 
     await sendEmail({
       to: email,
-      subject: `You've been invited to join ${org?.name || 'ReviewPilot'}`,
+      subject: `You've been invited to join ${org?.name || 'ReviewGrin'}`,
       html: `
         <div style="font-family:'Poppins',sans-serif,Arial;max-width:560px;margin:0 auto;padding:24px;border:1px solid #E2E8F0;border-radius:16px;background:#ffffff">
           <h2 style="color:#0A2540;margin-top:0">Join ${org?.name || 'Our Dental Practice'}</h2>
           <p style="color:#5B6B7F;font-size:14px;line-height:1.6">
-            <strong>${req.user.name}</strong> has invited you to join the team as <strong>${role.toUpperCase()}</strong> on ReviewPilot.
+            <strong>${req.user.name}</strong> has invited you to join the team as <strong>${role.toUpperCase()}</strong> on ReviewGrin.
           </p>
           <div style="text-align:center;margin:28px 0">
             <a href="${inviteLink}" style="display:inline-block;padding:12px 28px;background:#0FB5A6;color:#ffffff;border-radius:30px;text-decoration:none;font-weight:700;font-size:14px">
@@ -135,12 +135,12 @@ export const resendInvitation = async (req, res, next) => {
 
     await sendEmail({
       to: invitation.email,
-      subject: `Reminder: Invitation to join ${org?.name || 'ReviewPilot'}`,
+      subject: `Reminder: Invitation to join ${org?.name || 'ReviewGrin'}`,
       html: `
         <div style="font-family:'Poppins',sans-serif,Arial;max-width:560px;margin:0 auto;padding:24px;border:1px solid #E2E8F0;border-radius:16px;background:#ffffff">
           <h2 style="color:#0A2540;margin-top:0">Join ${org?.name || 'Our Dental Practice'}</h2>
           <p style="color:#5B6B7F;font-size:14px;line-height:1.6">
-            This is a reminder that you have a pending invitation to join ${org?.name || 'our practice'} on ReviewPilot.
+            This is a reminder that you have a pending invitation to join ${org?.name || 'our practice'} on ReviewGrin.
           </p>
           <div style="text-align:center;margin:28px 0">
             <a href="${inviteLink}" style="display:inline-block;padding:12px 28px;background:#0FB5A6;color:#ffffff;border-radius:30px;text-decoration:none;font-weight:700;font-size:14px">

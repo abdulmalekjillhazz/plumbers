@@ -1,20 +1,17 @@
 import mongoSanitize from "express-mongo-sanitize";
 
-const escapeXSS = (value) => {
+const cleanString = (value) => {
   if (typeof value !== "string") return value;
+  // Remove null bytes and dangerous inline script tags without corrupting normal text/URLs/passwords
   return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#x27;")
-    .replace(/\//g, "&#x2F;");
+    .replace(/\0/g, "")
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "");
 };
 
 const sanitizeObject = (obj) => {
   if (!obj || typeof obj !== "object") return obj;
   for (const key of Object.keys(obj)) {
-    if (typeof obj[key] === "string") obj[key] = escapeXSS(obj[key]);
+    if (typeof obj[key] === "string") obj[key] = cleanString(obj[key]);
     else if (typeof obj[key] === "object") sanitizeObject(obj[key]);
   }
   return obj;
@@ -22,12 +19,18 @@ const sanitizeObject = (obj) => {
 
 export const sanitizeMiddleware = [
   (req, res, next) => {
-    if (req.body) req.body = mongoSanitize.sanitize(req.body);
-    if (req.params) req.params = mongoSanitize.sanitize(req.params);
+    if (req.body && typeof req.body === "object") {
+      req.body = mongoSanitize.sanitize(req.body);
+    }
+    if (req.params && typeof req.params === "object") {
+      req.params = mongoSanitize.sanitize(req.params);
+    }
     next();
   },
   (req, res, next) => {
-    if (req.body) sanitizeObject(req.body);
+    if (req.body && typeof req.body === "object") {
+      sanitizeObject(req.body);
+    }
     next();
   },
 ];

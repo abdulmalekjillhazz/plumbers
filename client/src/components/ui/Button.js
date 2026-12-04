@@ -16,7 +16,7 @@ export default function Button({
 
   const variants = {
     primary:
-      "bg-[#0FB5A6] hover:bg-[#0d9e91] text-white shadow-sm shadow-[#0FB5A6]/20",
+      "bg-teal-800 hover:bg-teal-900 dark:bg-teal-700 dark:hover:bg-teal-600 text-white shadow-sm shadow-[#0FB5A6]/20",
     secondary:
       "bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700",
     ghost:
@@ -26,8 +26,8 @@ export default function Button({
   };
 
   const sizes = {
-    sm: "px-3.5 py-1.5 text-xs",
-    md: "px-4 py-2 text-xs sm:text-sm",
+    sm: "min-h-10 px-3.5 py-2 text-xs",
+    md: "min-h-11 px-4 py-2 text-sm",
     lg: "px-6 py-3 text-sm",
   };
 
@@ -36,6 +36,7 @@ export default function Button({
       type={type}
       disabled={disabled || loading}
       onClick={onClick}
+      aria-busy={loading || undefined}
       className={`${base} ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${className}`}
       {...props}
     >

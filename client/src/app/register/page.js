@@ -17,7 +17,7 @@ function RegisterForm() {
   const initiateGoogleOAuth = useAuthStore((state) => state.initiateGoogleOAuth);
 
   const [name, setName] = useState('');
-  const [accountType, setAccountType] = useState('customer');
+  const [accountType, setAccountType] = useState(() => searchParams.get('account') === 'provider' ? 'provider' : 'customer');
   const [practiceName, setPracticeName] = useState('');
   const [category, setCategory] = useState('General Services');
   const [email, setEmail] = useState(() => searchParams.get('email') || '');
@@ -78,25 +78,25 @@ function RegisterForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F7FAFD] dark:bg-[#0D1117] px-4 py-12">
+    <div className="practice-auth min-h-screen flex items-center justify-center bg-[#F7FAFD] dark:bg-[#0D1117] px-4 py-12">
       <Toast
         message={toast.message}
         type={toast.type}
         onClose={() => setToast({ message: '', type: 'info' })}
       />
 
-      <div className="w-full max-w-md bg-white dark:bg-[#161B22] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-xl">
+      <div className="auth-form-panel w-full max-w-md bg-white dark:bg-[#161B22] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-xl">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center justify-center mb-3">
-            <BrandLogo size={46} />
+            <BrandLogo size={36} /><span className="ml-2 font-semibold tracking-tight">ReviewGrin</span>
           </Link>
           <h1 className="text-xl font-black text-slate-900 dark:text-white">
-            {invitationToken ? 'Accept Team Invitation' : 'Create Your Account'}
+            {invitationToken ? 'Accept Team Invitation' : 'Create your account'}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             {invitationToken
               ? 'Complete your profile to join your provider team'
-              : 'Find services with AI live chat or register as a service provider'}
+              : 'Choose how you’ll use ReviewGrin.'}
           </p>
         </div>
 
@@ -105,6 +105,7 @@ function RegisterForm() {
             <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
               <button
                 type="button"
+                aria-pressed={accountType === 'customer'}
                 onClick={() => setAccountType('customer')}
                 className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   accountType === 'customer'
@@ -112,10 +113,11 @@ function RegisterForm() {
                     : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
-                Find Services (User)
+                Find a service
               </button>
               <button
                 type="button"
+                aria-pressed={accountType === 'provider'}
                 onClick={() => setAccountType('provider')}
                 className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   accountType === 'provider'
@@ -123,7 +125,7 @@ function RegisterForm() {
                     : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
-                Offer Services (Provider)
+                Manage my practice
               </button>
             </div>
           )}

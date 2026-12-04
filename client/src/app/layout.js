@@ -9,9 +9,9 @@ const poppins = Poppins({
 });
 
 export const metadata = {
-  title: "ReviewPilot | AI-Powered Review Management for Dental Practices",
+  title: "ReviewGrin — Reviews, Service Discovery & Live Client Chat",
   description:
-    "Automate 5-star Google review collection, craft HIPAA-aware AI replies, and protect your dental practice reputation 24/7.",
+    "Collect verified Google reviews, write thoughtful replies, and connect customers directly with trusted service providers via live chat.",
   icons: {
     icon: [
       { url: "/logo-light.svg", type: "image/svg+xml" },
@@ -34,7 +34,7 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                const theme = localStorage.getItem("reviewpilot_theme");
+                const theme = localStorage.getItem("reviewgrin_theme");
                 if (theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
                   document.documentElement.classList.add("dark");
                 } else {

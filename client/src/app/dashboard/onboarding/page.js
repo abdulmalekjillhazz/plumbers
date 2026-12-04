@@ -181,7 +181,7 @@ export default function OnboardingPage() {
               2. Connect Google Business Profile
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Authorize ReviewPilot via official Google OAuth 2.0 to import verified reviews and publish replies directly from your dashboard. You can also connect later in Settings.
+              Authorize ReviewGrin via official Google OAuth 2.0 to import verified reviews and publish replies directly from your dashboard. You can also connect later in Settings.
             </p>
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <Button variant="secondary" onClick={handleConnectGoogle}>

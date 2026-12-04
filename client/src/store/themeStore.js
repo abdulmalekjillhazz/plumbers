@@ -6,8 +6,9 @@ export const useThemeStore = create((set, get) => ({
   initTheme: () => {
     if (typeof window === "undefined") return;
 
-    const stored = localStorage.getItem("reviewpilot_theme");
-    const theme = stored === "dark" ? "dark" : "light";
+    const stored = localStorage.getItem("reviewgrin_theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const theme = stored === "dark" || (!stored && prefersDark) ? "dark" : "light";
     document.documentElement.classList.toggle("dark", theme === "dark");
     set({ theme });
   },
@@ -16,7 +17,7 @@ export const useThemeStore = create((set, get) => ({
     if (typeof window === "undefined") return;
 
     const next = get().theme === "dark" ? "light" : "dark";
-    localStorage.setItem("reviewpilot_theme", next);
+    localStorage.setItem("reviewgrin_theme", next);
     document.documentElement.classList.toggle("dark", next === "dark");
     set({ theme: next });
   },

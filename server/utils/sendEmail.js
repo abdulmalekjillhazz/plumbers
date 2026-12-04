@@ -24,7 +24,7 @@ const sendViaNativeSmtp = async ({ host, port = 465, user, pass, from, to, subje
 
         if (step === 0 && msg.startsWith('220')) {
           step++;
-          send(`EHLO reviewpilot.dental`);
+          send(`EHLO reviewgrin.com`);
         } else if (step === 1 && msg.startsWith('250')) {
           step++;
           send(`AUTH LOGIN`);
@@ -46,7 +46,7 @@ const sendViaNativeSmtp = async ({ host, port = 465, user, pass, from, to, subje
         } else if (step === 7 && msg.startsWith('354')) {
           step++;
           const emailData = [
-            `From: "ReviewPilot Dental" <${from || user}>`,
+            `From: "ReviewGrin" <${from || user}>`,
             `To: <${to}>`,
             `Subject: ${subject}`,
             `MIME-Version: 1.0`,
@@ -73,7 +73,7 @@ const sendViaNativeSmtp = async ({ host, port = 465, user, pass, from, to, subje
 };
 
 export const sendEmail = async ({ to, subject, html, from }) => {
-  const fromAddress = from || process.env.EMAIL_FROM || process.env.GMAIL_USER || 'reviews@reviewpilot.dental';
+  const fromAddress = from || process.env.EMAIL_FROM || process.env.GMAIL_USER || 'reviews@reviewgrin.com';
 
   // 1. Try Gmail SMTP if GMAIL_USER and GMAIL_APP_PASSWORD (or SMTP_USER / SMTP_PASS) are provided
   const smtpUser = process.env.GMAIL_USER || process.env.SMTP_USER;
@@ -128,7 +128,7 @@ export const sendEmail = async ({ to, subject, html, from }) => {
   console.log(`[Email Mock Dispatch] To: ${to} | Subject: "${subject}"`);
   return {
     success: true,
-    message: 'Email processed successfully via ReviewPilot dispatch engine',
+    message: 'Email processed successfully via ReviewGrin dispatch engine',
     mock: true,
   };
 };

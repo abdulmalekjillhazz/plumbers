@@ -2,98 +2,99 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import api, { getApiErrorMessage } from "../../../lib/api";
-import Button from "../../../components/ui/Button";
+import api from "../../../lib/api";
 import BrandLogo from "../../../components/BrandLogo";
+import styles from "./invitation.module.css";
 
-export default function PublicReviewLandingPage() {
-  const params = useParams();
-  const token = params?.token;
+function reviewDestination(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [invitation, setInvitation] = useState(null);
-  const [redirecting, setRedirecting] = useState(false);
+function Invitation({ token, retry }) {
+  const [result, setResult] = useState({ status: "loading" });
 
   useEffect(() => {
-    if (!token) return;
-    const loadInvitation = async () => {
+    const controller = new AbortController();
+    async function load() {
       try {
-        setLoading(true);
-        const res = await api.get(`/review-requests/public/${token}`);
-        setInvitation(res.data?.data || null);
+        const res = await api.get(`/review-requests/public/${encodeURIComponent(token)}`, { signal: controller.signal });
+        const data = res.data?.data;
+        const destination = reviewDestination(data?.reviewLink);
+        if (!controller.signal.aborted) {
+          setResult(destination ? { status: "ready", data, destination } : { status: "invalid" });
+        }
       } catch (err) {
-        setError(getApiErrorMessage(err, "This review invitation link is invalid or has expired."));
-      } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setResult({ status: [404, 410].includes(err.response?.status) ? "invalid" : "offline" });
+        }
       }
-    };
-    loadInvitation();
+    }
+    load();
+    return () => controller.abort();
   }, [token]);
 
-  const handleLeaveReview = async () => {
-    if (!token || !invitation?.reviewLink) return;
-    try {
-      setRedirecting(true);
-      const res = await api.post(`/review-requests/public/${token}/click`);
-      window.location.href = res.data?.reviewLink || invitation.reviewLink;
-    } catch {
-      window.location.href = invitation.reviewLink;
-    }
-  };
+  if (result.status === "loading") return <p role="status">Opening your invitation…</p>;
+  if (result.status === "offline") return (
+    <>
+      <h1>We couldn’t load your invitation.</h1>
+      <p>Check your connection and try opening it again.</p>
+      <button className={styles.action} onClick={retry}>Try again</button>
+    </>
+  );
+  if (result.status === "invalid") return (
+    <>
+      <h1>This invitation is unavailable.</h1>
+      <p>Ask the practice that sent it for a fresh review link.</p>
+    </>
+  );
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7FAFD] dark:bg-[#0D1117]">
-        <div className="h-8 w-8 border-3 border-[#0FB5A6]/20 border-t-[#0FB5A6] rounded-full animate-spin" />
-      </div>
-    );
+  const { data, destination } = result;
+  const hostname = destination.hostname;
+  const google = /(^|\.)google\.(com|de)$/.test(hostname) || ["maps.app.goo.gl", "g.page"].includes(hostname);
+  const directReview = hostname === "search.google.com" && destination.pathname === "/local/writereview";
+  function recordClick() {
+    const endpoint = api.getUri({ url: `/review-requests/public/${encodeURIComponent(token)}/click` });
+    void fetch(endpoint, { method: "POST", keepalive: true, referrerPolicy: "no-referrer" }).catch(() => {});
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F7FAFD] dark:bg-[#0D1117] px-4 py-12">
-      <div className="w-full max-w-md bg-white dark:bg-[#161B22] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-xl text-center space-y-5">
-        <div className="flex justify-center">
-          <BrandLogo size={40} />
-        </div>
-        {error ? (
-          <>
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 text-xl">
-              !
-            </div>
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white">
-              Invitation Unavailable
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              {error}
-            </p>
-          </>
-        ) : (
-          <>
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0FB5A6]/15 text-[#0FB5A6] text-2xl">
-              ★
-            </div>
-            <h1 className="text-xl font-black text-slate-900 dark:text-white">
-              Thank You, {invitation?.customerName || "Valued Patient"}!
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Your honest feedback helps{" "}
-              <strong className="text-slate-900 dark:text-white">
-                {invitation?.practiceName || "our dental practice"}
-              </strong>{" "}
-              continue improving patient care and helps others in our community find us on Google.
-            </p>
-            <div className="pt-2">
-              <Button size="lg" loading={redirecting} onClick={handleLeaveReview} className="w-full">
-                Share Your Honest Review on Google →
-              </Button>
-            </div>
-            <p className="text-[11px] text-slate-400">
-              Takes less than 30 seconds on Google Maps.
-            </p>
-          </>
-        )}
+    <>
+      <p className={styles.from}>An invitation from</p>
+      <h1>{data.practiceName || "Your practice"}</h1>
+      <div className={styles.message}>
+        <p>{data.customerName ? `Hello ${data.customerName},` : "Hello,"}</p>
+        <p>What went well? What could we do better? If you’d like to leave a review, we’d appreciate hearing about your experience.</p>
       </div>
-    </div>
+      <a className={styles.action} href={destination.href} referrerPolicy="no-referrer" onClick={recordClick}>
+        {directReview ? "Write a Google review" : google ? "Continue to Google" : "Continue to review site"}
+        <span aria-hidden="true">→</span>
+      </a>
+      <p className={styles.destination}>Opens {hostname}</p>
+      <details className={styles.details}>
+        <summary>What happens when I continue?</summary>
+        <p>You choose what to write on the next site. ReviewGrin records when this invitation is opened and when its link is followed. Opening it doesn’t publish a review.</p>
+      </details>
+    </>
+  );
+}
+
+export default function PublicReviewLandingPage() {
+  const { token } = useParams();
+  const [attempt, setAttempt] = useState(0);
+  return (
+    <main className={styles.page}>
+      <article className={styles.letter}>
+        <header className={styles.brand}><BrandLogo size={30} /><span>ReviewGrin</span></header>
+        <div className={styles.content}>
+          <Invitation key={`${token}-${attempt}`} token={token} retry={() => setAttempt((n) => n + 1)} />
+        </div>
+      </article>
+    </main>
   );
 }
