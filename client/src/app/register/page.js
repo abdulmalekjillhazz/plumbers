@@ -7,6 +7,7 @@ import { useAuthStore } from '../../store/authStore';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Toast from '../../components/ui/Toast';
+import BrandLogo from '../../components/BrandLogo';
 import { getApiErrorMessage } from '../../lib/api';
 
 function RegisterForm() {
@@ -16,7 +17,9 @@ function RegisterForm() {
   const initiateGoogleOAuth = useAuthStore((state) => state.initiateGoogleOAuth);
 
   const [name, setName] = useState('');
+  const [accountType, setAccountType] = useState('customer');
   const [practiceName, setPracticeName] = useState('');
+  const [category, setCategory] = useState('General Services');
   const [email, setEmail] = useState(() => searchParams.get('email') || '');
   const [password, setPassword] = useState('');
   const [invitationToken, setInvitationToken] = useState(() => searchParams.get('invitation') || '');
@@ -41,14 +44,18 @@ function RegisterForm() {
       setSubmitting(true);
       const user = await register(
         name.trim(),
-        practiceName.trim(),
+        accountType === 'provider' ? practiceName.trim() : '',
         email.trim().toLowerCase(),
         password,
-        invitationToken || undefined
+        invitationToken || undefined,
+        invitationToken ? 'provider' : accountType,
+        accountType === 'provider' ? category.trim() : ''
       );
 
-      // If owner, route to onboarding wizard; if invited staff, directly to dashboard
-      if (user?.role === 'owner') {
+      // Route customer to AI & live chat portal, owner to onboarding, staff to dashboard
+      if (user?.role === 'customer') {
+        router.replace('/chat');
+      } else if (user?.role === 'owner') {
         router.replace('/dashboard/onboarding');
       } else {
         router.replace('/dashboard');
@@ -63,7 +70,7 @@ function RegisterForm() {
   const handleGoogleSignup = async () => {
     try {
       setGoogleLoading(true);
-      await initiateGoogleOAuth('signup');
+      await initiateGoogleOAuth('signup', accountType);
     } catch (err) {
       setToast({ message: getApiErrorMessage(err), type: 'error' });
       setGoogleLoading(false);
@@ -80,37 +87,74 @@ function RegisterForm() {
 
       <div className="w-full max-w-md bg-white dark:bg-[#161B22] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-xl">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0FB5A6] text-white font-black text-xl shadow-lg shadow-[#0FB5A6]/20 mb-3">
-            R
+          <Link href="/" className="inline-flex items-center justify-center mb-3">
+            <BrandLogo size={46} />
           </Link>
           <h1 className="text-xl font-black text-slate-900 dark:text-white">
-            {invitationToken ? 'Accept Practice Invitation' : 'Create Practice Account'}
+            {invitationToken ? 'Accept Team Invitation' : 'Create Your Account'}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             {invitationToken
-              ? 'Complete your profile to join your practice team on ReviewPilot'
-              : 'Start managing your patient reviews with AI-powered drafts'}
+              ? 'Complete your profile to join your provider team'
+              : 'Find services with AI live chat or register as a service provider'}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {!invitationToken && (
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
+              <button
+                type="button"
+                onClick={() => setAccountType('customer')}
+                className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  accountType === 'customer'
+                    ? 'bg-white dark:bg-[#161B22] text-[#0FB5A6] shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                Find Services (User)
+              </button>
+              <button
+                type="button"
+                onClick={() => setAccountType('provider')}
+                className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  accountType === 'provider'
+                    ? 'bg-white dark:bg-[#161B22] text-[#0FB5A6] shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                Offer Services (Provider)
+              </button>
+            </div>
+          )}
+
           <Input
             label="Your Full Name"
             name="name"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Dr. Emily Smith, DDS"
+            placeholder={accountType === 'customer' ? 'e.g. Rahim Uddin' : 'e.g. BrightFix Coordinator'}
           />
 
-          {!invitationToken && (
-            <Input
-              label="Practice Name"
-              name="practiceName"
-              value={practiceName}
-              onChange={(e) => setPracticeName(e.target.value)}
-              placeholder="e.g. Austin Premier Dental"
-            />
+          {!invitationToken && accountType === 'provider' && (
+            <>
+              <Input
+                label="Business / Provider Name"
+                name="practiceName"
+                required
+                value={practiceName}
+                onChange={(e) => setPracticeName(e.target.value)}
+                placeholder="e.g. Dhaka Dental & Wellness / QuickFix Pro"
+              />
+              <Input
+                label="Primary Service Category"
+                name="category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                placeholder="e.g. Home Repair, IT & Design, Healthcare"
+              />
+            </>
           )}
 
           <Input

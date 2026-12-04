@@ -9,7 +9,7 @@ const userSchema = new mongoose.Schema(
     avatar: { type: String },
     provider: { type: String, enum: ['local', 'google'], default: 'local' },
     organizationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', index: true },
-    role: { type: String, enum: ['owner', 'admin', 'staff'], default: 'owner' },
+    role: { type: String, enum: ['owner', 'admin', 'staff', 'customer'], default: 'owner' },
     emailVerified: { type: Boolean, default: false },
     verificationToken: { type: String },
     verificationTokenExpiresAt: { type: Date },

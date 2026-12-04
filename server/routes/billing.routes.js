@@ -1,6 +1,6 @@
 import express from 'express';
 import { protect } from '../middleware/auth.middleware.js';
-import { requireOwnerOnly } from '../middleware/rbac.middleware.js';
+import { requireOwnerOnly, requireOrganization } from '../middleware/rbac.middleware.js';
 import {
   getSubscriptionSummary,
   createCheckoutSession,
@@ -11,7 +11,7 @@ import {
 
 const router = express.Router();
 
-router.get('/subscription', protect, async (req, res, next) => {
+router.get('/subscription', protect, requireOrganization, async (req, res, next) => {
   try {
     const data = await getSubscriptionSummary(req.user.organizationId);
     res.json({ success: true, data });

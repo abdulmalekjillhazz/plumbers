@@ -49,6 +49,8 @@ export const registerUser = async (req, res, next) => {
     const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
     const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const practiceName = typeof req.body.practiceName === 'string' ? req.body.practiceName.trim() : '';
+    const accountType = req.body.accountType === 'customer' ? 'customer' : 'provider';
+    const category = typeof req.body.category === 'string' ? req.body.category.trim() : '';
     const invitationToken = typeof req.body.invitation === 'string' ? req.body.invitation.trim() : '';
     const { password } = req.body;
 
@@ -64,7 +66,7 @@ export const registerUser = async (req, res, next) => {
       return res.status(409).json({ success: false, message: 'This email is already registered.' });
     }
 
-    let assignedRole = 'owner';
+    let assignedRole = accountType === 'customer' ? 'customer' : 'owner';
     let assignedOrgId = null;
 
     // Check invitation if supplied
@@ -100,8 +102,13 @@ export const registerUser = async (req, res, next) => {
         { token: invitationToken },
         { status: 'accepted', acceptedAt: new Date() }
       );
-    } else {
-      await createOwnerWorkspace(user, practiceName);
+    } else if (assignedRole === 'owner') {
+      const org = await createOwnerWorkspace(user, practiceName);
+      if (category) {
+        org.category = category;
+        org.industry = category;
+        await org.save();
+      }
     }
 
     const token = generateToken(user._id);
@@ -203,7 +210,9 @@ export const logoutUser = (req, res) => {
 
 export const getMe = async (req, res, next) => {
   try {
-    const organization = await Organization.findById(req.user.organizationId);
+    const organization = req.user.organizationId
+      ? await Organization.findById(req.user.organizationId)
+      : null;
     return res.status(200).json({
       success: true,
       message: 'User session restored',
@@ -309,7 +318,8 @@ export const resetPassword = async (req, res, next) => {
 export const getGoogleLoginUrl = (req, res) => {
   try {
     const intent = req.query.intent === 'signup' ? 'signup' : 'login';
-    const state = jwt.sign({ purpose: 'google_login', intent }, process.env.JWT_SECRET, { expiresIn: '10m' });
+    const accountType = req.query.accountType === 'customer' ? 'customer' : 'provider';
+    const state = jwt.sign({ purpose: 'google_login', intent, accountType }, process.env.JWT_SECRET, { expiresIn: '10m' });
     const url = getOAuthClient().generateAuthUrl({
       access_type: 'offline',
       scope: [
@@ -376,13 +386,14 @@ export const handleGoogleLoginCallback = async (req, res) => {
         return res.redirect(loginRedirect('invite_required'));
       }
 
+      const isCustomerSignup = statePayload.intent === 'signup' && statePayload.accountType === 'customer';
       user = await User.create({
         name: googleUser.name || email.split('@')[0],
         email,
         googleId,
         avatar: googleUser.picture || '',
         provider: 'google',
-        role: invitation?.role || 'owner',
+        role: invitation?.role || (isCustomerSignup ? 'customer' : 'owner'),
         organizationId: invitation?.organizationId,
       });
 
@@ -390,7 +401,7 @@ export const handleGoogleLoginCallback = async (req, res) => {
         invitation.status = 'accepted';
         invitation.acceptedAt = new Date();
         await invitation.save();
-      } else {
+      } else if (!isCustomerSignup) {
         await createOwnerWorkspace(user);
       }
     } else {

@@ -1,5 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
+import connectDB from '../config/db.js';
 import { isSmsConfigured } from '../services/sms.service.js';
 import { isStripeConfigured } from '../services/stripe.service.js';
 
@@ -22,6 +23,9 @@ router.get('/', (req, res) => {
  * Readiness probe: checks database and external service configurations
  */
 router.get('/ready', async (req, res) => {
+  if (mongoose.connection.readyState !== 1 && process.env.NODE_ENV !== 'test') {
+    await connectDB().catch(() => {});
+  }
   const dbState = mongoose.connection.readyState;
   // 0: disconnected, 1: connected, 2: connecting, 3: disconnecting
   const isDbReady = dbState === 1;

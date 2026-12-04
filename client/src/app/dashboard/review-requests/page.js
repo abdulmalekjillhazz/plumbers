@@ -12,6 +12,7 @@ import Toast from '../../../components/ui/Toast';
 import EmptyState from '../../../components/ui/EmptyState';
 import StatCard from '../../../components/ui/StatCard';
 import { TableSkeleton } from '../../../components/ui/LoadingSkeleton';
+import BrandLogo from '../../../components/BrandLogo';
 
 export default function ReviewRequestsPage() {
   const [requests, setRequests] = useState([]);
@@ -140,9 +141,7 @@ export default function ReviewRequestsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-[#0FB5A6] flex items-center justify-center font-bold text-white shadow-md shadow-[#0FB5A6]/20">
-                R
-              </div>
+              <BrandLogo size={36} />
               <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">
                 ReviewPilot
               </span>

@@ -8,6 +8,7 @@ import {
   recordPublicReviewClick,
 } from '../controllers/reviewRequestController.js';
 import { protect } from '../middleware/auth.middleware.js';
+import { requireOrganization } from '../middleware/rbac.middleware.js';
 
 const router = express.Router();
 
@@ -16,7 +17,7 @@ router.get('/public/:token', getPublicReviewInvitation);
 router.post('/public/:token/click', recordPublicReviewClick);
 
 // Protected authenticated routes
-router.use(protect);
+router.use(protect, requireOrganization);
 router.get('/', getReviewRequests);
 router.post('/', createReviewRequest);
 router.post('/:id/send', sendReviewRequest);

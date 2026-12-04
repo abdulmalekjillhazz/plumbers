@@ -40,7 +40,7 @@ export const protect = async (req, res, next) => {
       });
     }
 
-    if (!user.organizationId) {
+    if (user.role !== 'customer' && !user.organizationId) {
       return res.status(403).json({
         success: false,
         code: 'NO_ORGANIZATION',
@@ -49,7 +49,7 @@ export const protect = async (req, res, next) => {
     }
 
     req.user = user;
-    req.organizationId = user.organizationId;
+    req.organizationId = user.organizationId || null;
     return next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {

@@ -12,7 +12,7 @@ import {
   handleNotifications,
 } from '../controllers/googleController.js';
 import { protect } from '../middleware/auth.middleware.js';
-import { requireOwnerOnly, requireAdminOrOwner } from '../middleware/rbac.middleware.js';
+import { requireOwnerOnly, requireAdminOrOwner, requireOrganization } from '../middleware/rbac.middleware.js';
 
 const router = express.Router();
 
@@ -30,7 +30,7 @@ router.post('/sync', protect, requireAdminOrOwner, syncReviews);
 router.post('/reviews/:id/publish', protect, requireAdminOrOwner, publishResponse);
 
 // Connection status & management
-router.get('/status', protect, getStatus);
+router.get('/status', protect, requireOrganization, getStatus);
 router.post('/disconnect', protect, requireOwnerOnly, disconnect);
 
 // Google Pub/Sub push notification endpoint

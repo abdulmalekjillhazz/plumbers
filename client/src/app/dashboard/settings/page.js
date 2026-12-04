@@ -11,6 +11,7 @@ import Select from '../../../components/ui/Select';
 import Badge from '../../../components/ui/Badge';
 import Toast from '../../../components/ui/Toast';
 import Modal from '../../../components/ui/Modal';
+import BrandLogo from '../../../components/BrandLogo';
 
 function SettingsContent() {
   const { user, organization, fetchMe } = useAuthStore();
@@ -288,9 +289,7 @@ function SettingsContent() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-[#0FB5A6] flex items-center justify-center font-bold text-white shadow-md shadow-[#0FB5A6]/20">
-                R
-              </div>
+              <BrandLogo size={36} />
               <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">
                 ReviewPilot
               </span>

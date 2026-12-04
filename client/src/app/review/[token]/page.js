@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import api, { getApiErrorMessage } from "../../../lib/api";
 import Button from "../../../components/ui/Button";
+import BrandLogo from "../../../components/BrandLogo";
 
 export default function PublicReviewLandingPage() {
   const params = useParams();
@@ -52,6 +53,9 @@ export default function PublicReviewLandingPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F7FAFD] dark:bg-[#0D1117] px-4 py-12">
       <div className="w-full max-w-md bg-white dark:bg-[#161B22] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-xl text-center space-y-5">
+        <div className="flex justify-center">
+          <BrandLogo size={40} />
+        </div>
         {error ? (
           <>
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 text-xl">

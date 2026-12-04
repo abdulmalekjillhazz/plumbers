@@ -1,9 +1,11 @@
+import http from 'http';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
 
 import connectDB from './config/db.js';
+import { initSocketServer, getAllowedOrigins } from './socket.js';
 import { notFound, errorHandler } from './middleware/error.middleware.js';
 import { apiLimiter } from './middleware/rateLimit.middleware.js';
 import { sanitizeMiddleware } from './middleware/sanitize.middleware.js';
@@ -21,20 +23,32 @@ import reviewRequestRoutes from './routes/reviewRequests.js';
 import teamRoutes from './routes/team.routes.js';
 import billingRoutes from './routes/billing.routes.js';
 import onboardingRoutes from './routes/onboarding.routes.js';
+import serviceRoutes from './routes/service.routes.js';
+import chatRoutes from './routes/chat.routes.js';
+import usageRoutes from './routes/usage.routes.js';
 
 dotenv.config();
 
 const app = express();
+const httpServer = http.createServer(app);
+const allowedOrigins = getAllowedOrigins();
 
 // Security and correlation middleware
 app.use(requestIdMiddleware);
 app.use(helmet());
 app.use(cookieParser);
 
-// CORS configuration supporting credentials (cookies/tokens)
+// CORS configuration supporting credentials across separate frontend/backend origins
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:3000',
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(cleanOrigin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
@@ -55,6 +69,33 @@ app.use(...sanitizeMiddleware);
 // Rate limiting on API routes
 app.use('/api', apiLimiter);
 
+// Ensure MongoDB connection is ready on serverless invocations before hitting DB-backed routes
+app.use('/api', async (req, res, next) => {
+  if (process.env.NODE_ENV === 'test' || req.path.startsWith('/health')) {
+    return next();
+  }
+  try {
+    await connectDB();
+    return next();
+  } catch (err) {
+    return res.status(503).json({
+      success: false,
+      code: 'DATABASE_UNAVAILABLE',
+      message: 'Database connection is currently unavailable. Check MONGODB_URI and Atlas Network Access.',
+    });
+  }
+});
+
+// Root landing route
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    service: 'ReviewPilot API',
+    status: 'running',
+    health: '/api/health',
+  });
+});
+
 // Route mounting
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
@@ -66,6 +107,9 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/team', teamRoutes);
 app.use('/api/billing', billingRoutes);
 app.use('/api/onboarding', onboardingRoutes);
+app.use('/api/services', serviceRoutes);
+app.use('/api/chat', chatRoutes);
+app.use('/api/usage', usageRoutes);
 app.use('/api/demo', demoRoutes);
 
 // Error handlers
@@ -73,9 +117,11 @@ app.use(notFound);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
-if (process.env.NODE_ENV !== 'test') {
-  connectDB();
-  app.listen(PORT, () => console.log(`[ReviewPilot Server] Running on port ${PORT}`));
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
+  connectDB().catch((err) => console.error('Initial DB connection failed:', err.message));
+  const io = initSocketServer(httpServer);
+  app.set('io', io);
+  httpServer.listen(PORT, () => console.log(`[ReviewPilot Server] Running on port ${PORT} (HTTP + Socket.io)`));
 }
 
 export default app;

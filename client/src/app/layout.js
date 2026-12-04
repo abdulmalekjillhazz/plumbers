@@ -13,7 +13,12 @@ export const metadata = {
   description:
     "Automate 5-star Google review collection, craft HIPAA-aware AI replies, and protect your dental practice reputation 24/7.",
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/logo-light.svg", type: "image/svg+xml" },
+      { url: "/logo-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/logo-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/logo-256.png", sizes: "256x256", type: "image/png" }],
   },
 };
 

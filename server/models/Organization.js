@@ -4,7 +4,12 @@ const organizationSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
     ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    industry: { type: String, default: 'Dental Practice', trim: true },
+    industry: { type: String, default: 'General Services', trim: true },
+    category: { type: String, default: 'General Services', trim: true, index: true },
+    description: { type: String, trim: true, maxlength: 1000 },
+    serviceAreas: [{ type: String, trim: true }],
+    isListedInMarketplace: { type: Boolean, default: true, index: true },
+    chatEnabled: { type: Boolean, default: true },
     website: { type: String, trim: true },
     email: { type: String, trim: true, lowercase: true },
     phone: { type: String, trim: true },

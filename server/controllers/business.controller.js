@@ -47,6 +47,11 @@ export const updateBusiness = async (req, res, next) => {
     const allowedFields = [
       'name',
       'industry',
+      'category',
+      'description',
+      'serviceAreas',
+      'isListedInMarketplace',
+      'chatEnabled',
       'website',
       'email',
       'phone',

@@ -6,11 +6,11 @@ import {
   updateLocation,
 } from '../controllers/business.controller.js';
 import { protect } from '../middleware/auth.middleware.js';
-import { requireAdminOrOwner } from '../middleware/rbac.middleware.js';
+import { requireAdminOrOwner, requireOrganization } from '../middleware/rbac.middleware.js';
 
 const router = express.Router();
 
-router.use(protect);
+router.use(protect, requireOrganization);
 
 router.get('/', getBusiness);
 router.patch('/', requireAdminOrOwner, updateBusiness);

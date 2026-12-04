@@ -27,7 +27,7 @@ export default function GoogleCallbackPage() {
       completeGoogleLogin(token);
       const user = await fetchMe();
       if (user) {
-        router.replace("/dashboard");
+        router.replace(user.role === "customer" ? "/chat" : "/dashboard");
       } else {
         logout();
         router.replace("/login?error=google_failed");

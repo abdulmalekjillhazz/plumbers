@@ -8,6 +8,7 @@ import api, { getApiErrorMessage } from "../../../lib/api";
 import Button from "../../../components/ui/Button";
 import Input from "../../../components/ui/Input";
 import Toast from "../../../components/ui/Toast";
+import BrandLogo from "../../../components/BrandLogo";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -112,9 +113,7 @@ export default function OnboardingPage() {
       <div className="w-full max-w-xl bg-white dark:bg-[#161B22] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-xl space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-[#0FB5A6] flex items-center justify-center font-bold text-white">
-              R
-            </div>
+            <BrandLogo size={36} />
             <div>
               <h1 className="text-lg font-black text-slate-900 dark:text-white">
                 Practice Setup

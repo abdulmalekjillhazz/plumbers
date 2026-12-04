@@ -12,6 +12,7 @@ import Modal from '../../components/ui/Modal';
 import Toast from '../../components/ui/Toast';
 import EmptyState from '../../components/ui/EmptyState';
 import { StatCardSkeleton, TableSkeleton } from '../../components/ui/LoadingSkeleton';
+import BrandLogo from '../../components/BrandLogo';
 
 export default function DashboardOverviewPage() {
   const router = useRouter();
@@ -67,7 +68,11 @@ export default function DashboardOverviewPage() {
       router.replace('/login');
       return;
     }
-    if (user) {
+    if (!loading && user?.role === 'customer') {
+      router.replace('/chat');
+      return;
+    }
+    if (user && user.role !== 'customer') {
       // This callback only updates React state after its API requests settle.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       loadDashboardData();
@@ -180,9 +185,7 @@ export default function DashboardOverviewPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-[#0FB5A6] flex items-center justify-center font-bold text-white shadow-md shadow-[#0FB5A6]/20">
-                R
-              </div>
+              <BrandLogo size={36} />
               <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">
                 ReviewPilot
               </span>
@@ -194,6 +197,18 @@ export default function DashboardOverviewPage() {
                 className="px-3 py-1.5 rounded-xl bg-[#0FB5A6]/10 text-[#0FB5A6] dark:bg-[#0FB5A6]/20"
               >
                 Overview
+              </Link>
+              <Link
+                href="/dashboard/inbox"
+                className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                Live Inbox
+              </Link>
+              <Link
+                href="/dashboard/services"
+                className="px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                Services
               </Link>
               <Link
                 href="/dashboard/reviews"

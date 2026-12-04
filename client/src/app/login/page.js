@@ -8,6 +8,7 @@ import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Toast from '../../components/ui/Toast';
 import Modal from '../../components/ui/Modal';
+import BrandLogo from '../../components/BrandLogo';
 import api, { getApiErrorMessage } from '../../lib/api';
 
 function LoginForm() {
@@ -57,8 +58,12 @@ function LoginForm() {
 
     try {
       setSubmitting(true);
-      await login(email.trim().toLowerCase(), password);
-      router.replace('/dashboard');
+      const loggedInUser = await login(email.trim().toLowerCase(), password);
+      if (loggedInUser?.role === 'customer') {
+        router.replace('/chat');
+      } else {
+        router.replace('/dashboard');
+      }
     } catch (err) {
       setToast({ message: getApiErrorMessage(err), type: 'error' });
     } finally {
@@ -126,8 +131,8 @@ function LoginForm() {
 
       <div className="w-full max-w-md bg-white dark:bg-[#161B22] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-xl">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0FB5A6] text-white font-black text-xl shadow-lg shadow-[#0FB5A6]/20 mb-3">
-            R
+          <Link href="/" className="inline-flex items-center justify-center mb-3">
+            <BrandLogo size={46} />
           </Link>
           <h1 className="text-xl font-black text-slate-900 dark:text-white">
             Sign In to ReviewPilot

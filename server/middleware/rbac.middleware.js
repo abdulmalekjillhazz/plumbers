@@ -35,4 +35,15 @@ export const requireRole = (...allowedRoles) => (req, res, next) => {
   return next();
 };
 
-export default { requireOwnerOnly, requireAdminOrOwner, requireRole };
+export const requireOrganization = (req, res, next) => {
+  if (!req.user || req.user.role === 'customer' || !req.user.organizationId) {
+    return res.status(403).json({
+      success: false,
+      code: 'ORGANIZATION_REQUIRED',
+      message: 'A service provider workspace is required for this action.',
+    });
+  }
+  return next();
+};
+
+export default { requireOwnerOnly, requireAdminOrOwner, requireRole, requireOrganization };

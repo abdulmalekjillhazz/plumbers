@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import './landing.css';
 import ThemeToggle from '../components/ThemeToggle';
+import BrandLogo from '../components/BrandLogo';
 
 const navItems = [
   { label: 'Platform', href: '#features' },
@@ -118,9 +119,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 border-b border-[#dfe5da] bg-[#F4F2EA]/90 backdrop-blur-xl dark:border-slate-800 dark:bg-[#0D1714]/90">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0A5148] text-lg font-bold text-[#D8F47A] shadow-lg shadow-[#0A5148]/20">
-              R
-            </div>
+            <BrandLogo size={38} />
             <div className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
               ReviewPilot
             </div>
@@ -459,9 +458,7 @@ export default function LandingPage() {
       <footer className="border-t border-[#dfe5da] bg-[#F4F2EA] dark:border-slate-800 dark:bg-[#0D1714] py-8 text-xs text-slate-500">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="h-6 w-6 rounded-lg bg-[#0A5148] text-[#D8F47A] flex items-center justify-center font-bold text-xs">
-              R
-            </div>
+            <BrandLogo size={26} />
             <span className="font-bold text-slate-800 dark:text-slate-200">ReviewPilot</span>
             <span>— Practice Reputation Management</span>
           </div>

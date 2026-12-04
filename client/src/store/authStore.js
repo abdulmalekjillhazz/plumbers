@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import api from '../lib/api';
+import { disconnectSocketClient } from '../lib/socket';
 
 export const useAuthStore = create(
   persist(
@@ -23,7 +24,15 @@ export const useAuthStore = create(
         }
       },
 
-      register: async (name, practiceName, email, password, invitationToken) => {
+      register: async (
+        name,
+        practiceName,
+        email,
+        password,
+        invitationToken,
+        accountType = 'provider',
+        category = ''
+      ) => {
         try {
           const res = await api.post('/auth/register', {
             name,
@@ -31,6 +40,8 @@ export const useAuthStore = create(
             email,
             password,
             invitation: invitationToken || undefined,
+            accountType,
+            category: category || undefined,
           });
           const { user, token } = res.data.data;
           set({ user, token, loading: false });
@@ -46,8 +57,8 @@ export const useAuthStore = create(
         set({ user: null, token, loading: true });
       },
 
-      initiateGoogleOAuth: async (intent = 'login') => {
-        const res = await api.get('/auth/google/url', { params: { intent } });
+      initiateGoogleOAuth: async (intent = 'login', accountType = 'provider') => {
+        const res = await api.get('/auth/google/url', { params: { intent, accountType } });
         const url = res.data?.data?.url;
         if (!url) {
           throw new Error('The server did not return a Google sign-in URL.');
@@ -81,6 +92,7 @@ export const useAuthStore = create(
         if (typeof window !== 'undefined') {
           localStorage.removeItem('auth-storage');
         }
+        disconnectSocketClient();
         set({ user: null, organization: null, token: null, loading: false });
       },
     }),
