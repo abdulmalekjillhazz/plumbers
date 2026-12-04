@@ -11,14 +11,16 @@ import {
 import GoogleToken from '../models/GoogleToken.js';
 import Location from '../models/Location.js';
 import Review from '../models/Review.js';
+import { getPrimaryClientUrl, getAllowedClientOrigins } from '../utils/url.js';
 
 export const getAuthUrl = (req, res) => {
   try {
-    const oauth2Client = getOAuthClient();
+    const oauth2Client = getOAuthClient(req);
     const state = generateOAuthState({
       userId: req.user._id,
       organizationId: req.user.organizationId,
       action: 'connect_business',
+      clientOrigin: getPrimaryClientUrl(req),
     });
 
     const url = oauth2Client.generateAuthUrl({
@@ -40,7 +42,7 @@ export const getAuthUrl = (req, res) => {
 };
 
 export const handleCallback = async (req, res) => {
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+  let clientUrl = getPrimaryClientUrl(req);
   const { code, state, error: googleError } = req.query;
 
   if (googleError) {
@@ -55,6 +57,9 @@ export const handleCallback = async (req, res) => {
   let stateData;
   try {
     stateData = verifyOAuthState(state);
+    if (stateData?.clientOrigin && getAllowedClientOrigins().includes(stateData.clientOrigin)) {
+      clientUrl = stateData.clientOrigin;
+    }
   } catch (stateErr) {
     console.error('[Google OAuth State Error]:', stateErr.message);
     return res.redirect(`${clientUrl}/dashboard/settings?google=state_invalid`);
@@ -63,7 +68,7 @@ export const handleCallback = async (req, res) => {
   const { orgId } = stateData;
 
   try {
-    const oauth2Client = getOAuthClient();
+    const oauth2Client = getOAuthClient(req);
     const { tokens } = await oauth2Client.getToken(code);
 
     let tokenDoc = await GoogleToken.findOne({ organizationId: orgId });

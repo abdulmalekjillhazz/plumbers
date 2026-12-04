@@ -2,6 +2,7 @@ import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import User from './models/User.js';
 import Conversation from './models/Conversation.js';
+import { getAllowedClientOrigins } from './utils/url.js';
 
 const parseCookieToken = (cookieHeader) => {
   if (!cookieHeader || typeof cookieHeader !== 'string') return null;
@@ -20,14 +21,7 @@ const parseCookieToken = (cookieHeader) => {
   return null;
 };
 
-export const getAllowedOrigins = () => {
-  const raw =
-    process.env.CLIENT_URL || 'https://client-w32x.vercel.app,http://localhost:3000';
-  return raw
-    .split(',')
-    .map((u) => u.trim().replace(/\/+$/, ''))
-    .filter(Boolean);
-};
+export const getAllowedOrigins = getAllowedClientOrigins;
 
 export const initSocketServer = (httpServer) => {
   const allowedOrigins = getAllowedOrigins();

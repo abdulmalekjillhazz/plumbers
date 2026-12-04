@@ -3,6 +3,7 @@ import Invitation from '../models/Invitation.js';
 import User from '../models/User.js';
 import Organization from '../models/Organization.js';
 import { sendEmail } from '../utils/sendEmail.js';
+import { getPrimaryClientUrl } from '../utils/url.js';
 import { checkTeamMemberEntitlement } from '../services/entitlements.service.js';
 
 const INVITATION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
@@ -82,7 +83,7 @@ export const createInvitation = async (req, res, next) => {
       expiresAt,
     });
 
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+    const clientUrl = getPrimaryClientUrl(req);
     const inviteLink = `${clientUrl}/register?invitation=${token}&email=${encodeURIComponent(email)}`;
 
     await sendEmail({
@@ -129,7 +130,7 @@ export const resendInvitation = async (req, res, next) => {
     await invitation.save();
 
     const org = await Organization.findById(orgId);
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+    const clientUrl = getPrimaryClientUrl(req);
     const inviteLink = `${clientUrl}/register?invitation=${invitation.token}&email=${encodeURIComponent(invitation.email)}`;
 
     await sendEmail({

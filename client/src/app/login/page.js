@@ -27,7 +27,13 @@ function LoginForm() {
       return { message: 'Your session has expired. Please sign in again.', type: 'info' };
     }
     if (error === 'google_failed') {
-      return { message: 'Google sign-in could not be completed. Please try again.', type: 'error' };
+      const detail = searchParams.get('detail');
+      return {
+        message: detail
+          ? `Google sign-in failed (${detail}). Please try again.`
+          : 'Google sign-in could not be completed. Please try again.',
+        type: 'error',
+      };
     }
     if (error === 'invite_required') {
       return {

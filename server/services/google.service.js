@@ -4,16 +4,17 @@ import GoogleToken from '../models/GoogleToken.js';
 import Location from '../models/Location.js';
 import Review from '../models/Review.js';
 import { sendNewReviewAlert } from './notification.service.js';
+import { getApiBaseUrl } from '../utils/url.js';
 
-const getBusinessRedirectUri = () =>
+const getBusinessRedirectUri = (req = null) =>
   process.env.GOOGLE_REDIRECT_URI ||
-  `${process.env.API_URL || 'http://localhost:5000'}/api/google/callback`;
+  `${getApiBaseUrl(req)}/api/google/callback`;
 
-export const getOAuthClient = () => {
+export const getOAuthClient = (req = null) => {
   return new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
-    getBusinessRedirectUri()
+    getBusinessRedirectUri(req)
   );
 };
 
@@ -24,12 +25,18 @@ const getStateSecret = () => {
 /**
  * Generates an HMAC-SHA256 signed OAuth state token bound to user and organization.
  */
-export const generateOAuthState = ({ userId, organizationId, action = 'connect_business' }) => {
+export const generateOAuthState = ({
+  userId,
+  organizationId,
+  action = 'connect_business',
+  clientOrigin = null,
+}) => {
   const payload = {
     userId: String(userId),
     orgId: String(organizationId),
     organizationId: String(organizationId),
     action,
+    clientOrigin,
     nonce: crypto.randomBytes(16).toString('hex'),
     exp: Date.now() + 15 * 60 * 1000, // 15 minutes
   };

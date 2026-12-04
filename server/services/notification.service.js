@@ -1,6 +1,7 @@
 import User from '../models/User.js';
 import Organization from '../models/Organization.js';
 import { sendEmail } from '../utils/sendEmail.js';
+import { getPrimaryClientUrl } from '../utils/url.js';
 
 export const sendNewReviewAlert = async ({ organizationId, review }) => {
   try {
@@ -31,7 +32,7 @@ export const sendNewReviewAlert = async ({ organizationId, review }) => {
             <p style="margin:0;color:#5B6B7F;font-size:13px;line-height:1.6">"${review.reviewText || 'No written review.'}"</p>
           </div>
           <div style="text-align:center;margin:24px 0">
-            <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/dashboard/reviews"
+            <a href="${getPrimaryClientUrl()}/dashboard/reviews"
                style="display:inline-block;padding:12px 28px;background:#0FB5A6;color:#ffffff;border-radius:30px;text-decoration:none;font-weight:700;font-size:13px">
               Respond with AI Copilot →
             </a>
@@ -61,7 +62,7 @@ export const sendResponseConfirmation = async ({ organizationId, review }) => {
             <p style="margin:0;color:#166534;font-size:13px"><strong>Your Published Response:</strong><br/>"${review.responseText}"</p>
           </div>
           <div style="text-align:center;margin:24px 0">
-            <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/dashboard/reviews"
+            <a href="${getPrimaryClientUrl()}/dashboard/reviews"
                style="display:inline-block;padding:12px 28px;background:#0A2540;color:#ffffff;border-radius:30px;text-decoration:none;font-weight:700;font-size:13px">
               View Reviews Dashboard
             </a>

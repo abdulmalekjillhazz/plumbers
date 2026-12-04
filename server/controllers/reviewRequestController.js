@@ -3,6 +3,7 @@ import ReviewRequest from '../models/ReviewRequest.js';
 import Organization from '../models/Organization.js';
 import Location from '../models/Location.js';
 import { sendEmail } from '../utils/sendEmail.js';
+import { getPrimaryClientUrl } from '../utils/url.js';
 import { isSmsConfigured, sendSms } from '../services/sms.service.js';
 import {
   checkReviewRequestEntitlement,
@@ -149,7 +150,7 @@ export const sendReviewRequest = async (req, res, next) => {
     }
 
     const org = await Organization.findById(orgId);
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+    const clientUrl = getPrimaryClientUrl(req);
     const publicReviewUrl = `${clientUrl}/review/${request.token}`;
 
     const deliveryChannel = request.deliveryChannel || 'email';

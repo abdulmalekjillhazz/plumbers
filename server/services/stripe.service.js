@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import Subscription from '../models/Subscription.js';
 import { getOrCreateSubscription, getPlanLimits } from './entitlements.service.js';
+import { getPrimaryClientUrl } from '../utils/url.js';
 
 export const isStripeConfigured = () => {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -103,7 +104,7 @@ export const createCheckoutSession = async ({ organizationId, plan, interval = '
   }
 
   const subscription = await getOrCreateSubscription(organizationId);
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+  const clientUrl = getPrimaryClientUrl();
 
   const params = {
     mode: 'subscription',
@@ -147,7 +148,7 @@ export const createBillingPortalSession = async ({ organizationId }) => {
     throw err;
   }
 
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+  const clientUrl = getPrimaryClientUrl();
   const portal = await stripeRequest('/billing_portal/sessions', {
     customer: subscription.stripeCustomerId,
     return_url: `${clientUrl}/dashboard/settings`,

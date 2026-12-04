@@ -8,20 +8,27 @@ import Invitation from '../models/Invitation.js';
 import { hashPassword, comparePassword, findUserByEmail } from '../services/auth.service.js';
 import generateToken from '../utils/generateToken.js';
 import { sendEmail } from '../utils/sendEmail.js';
+import { getPrimaryClientUrl, getApiBaseUrl, getAllowedClientOrigins } from '../utils/url.js';
 
-const getGoogleLoginRedirectUri = () =>
-  process.env.GOOGLE_LOGIN_REDIRECT_URI ||
-  `${process.env.API_URL || 'http://localhost:5000'}/api/auth/google/callback`;
+const cleanEnv = (val) => (val ? String(val).replace(/^["']|["']$/g, '').trim() : '');
 
-const getOAuthClient = () =>
+const getGoogleLoginRedirectUri = (req = null) =>
+  cleanEnv(process.env.GOOGLE_LOGIN_REDIRECT_URI) ||
+  `${getApiBaseUrl(req)}/api/auth/google/callback`;
+
+const getOAuthClient = (req = null) =>
   new google.auth.OAuth2(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-    getGoogleLoginRedirectUri()
+    cleanEnv(process.env.GOOGLE_CLIENT_ID),
+    cleanEnv(process.env.GOOGLE_CLIENT_SECRET),
+    getGoogleLoginRedirectUri(req)
   );
 
-const loginRedirect = (error) =>
-  `${process.env.CLIENT_URL || 'http://localhost:3000'}/login?error=${encodeURIComponent(error)}`;
+const loginRedirect = (error, baseClientUrl = null, detail = null) => {
+  const url = new URL('/login', baseClientUrl || getPrimaryClientUrl());
+  url.searchParams.set('error', error);
+  if (detail) url.searchParams.set('detail', detail);
+  return url.toString();
+};
 
 const createOwnerWorkspace = async (user, practiceName) => {
   const orgName = practiceName || `${user.name}'s Practice`;
@@ -252,7 +259,7 @@ export const forgotPassword = async (req, res, next) => {
     user.resetPasswordExpiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
     await user.save();
 
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+    const clientUrl = getPrimaryClientUrl(req);
     const resetUrl = `${clientUrl}/login?resetToken=${resetToken}`;
 
     await sendEmail({
@@ -319,8 +326,13 @@ export const getGoogleLoginUrl = (req, res) => {
   try {
     const intent = req.query.intent === 'signup' ? 'signup' : 'login';
     const accountType = req.query.accountType === 'customer' ? 'customer' : 'provider';
-    const state = jwt.sign({ purpose: 'google_login', intent, accountType }, process.env.JWT_SECRET, { expiresIn: '10m' });
-    const url = getOAuthClient().generateAuthUrl({
+    const clientOrigin = getPrimaryClientUrl(req);
+    const state = jwt.sign(
+      { purpose: 'google_login', intent, accountType, clientOrigin },
+      process.env.JWT_SECRET,
+      { expiresIn: '10m' }
+    );
+    const url = getOAuthClient(req).generateAuthUrl({
       access_type: 'offline',
       scope: [
         'https://www.googleapis.com/auth/userinfo.profile',
@@ -339,32 +351,40 @@ export const getGoogleLoginUrl = (req, res) => {
 };
 
 export const handleGoogleLoginCallback = async (req, res) => {
+  let targetClientUrl = getPrimaryClientUrl(req);
   try {
     const { code, state } = req.query;
-    if (!code) return res.redirect(loginRedirect('no_code'));
+    if (!code) return res.redirect(loginRedirect('no_code', targetClientUrl));
 
     let statePayload;
     try {
       statePayload = jwt.verify(state, process.env.JWT_SECRET);
     } catch {
-      return res.redirect(loginRedirect('google_state'));
+      return res.redirect(loginRedirect('google_state', targetClientUrl));
+    }
+
+    if (
+      statePayload.clientOrigin &&
+      getAllowedClientOrigins().includes(statePayload.clientOrigin)
+    ) {
+      targetClientUrl = statePayload.clientOrigin;
     }
 
     if (
       statePayload.purpose !== 'google_login' ||
       !['login', 'signup'].includes(statePayload.intent)
     ) {
-      return res.redirect(loginRedirect('google_state'));
+      return res.redirect(loginRedirect('google_state', targetClientUrl));
     }
 
-    const oauth2Client = getOAuthClient();
+    const oauth2Client = getOAuthClient(req);
     const { tokens } = await oauth2Client.getToken(code);
     oauth2Client.setCredentials(tokens);
 
     const oauth2 = google.oauth2({ version: 'v2', auth: oauth2Client });
     const { data: googleUser } = await oauth2.userinfo.get();
     if (googleUser.verified_email !== true || !googleUser.email) {
-      return res.redirect(loginRedirect('google_unverified'));
+      return res.redirect(loginRedirect('google_unverified', targetClientUrl));
     }
 
     const email = googleUser.email.trim().toLowerCase();
@@ -372,7 +392,7 @@ export const handleGoogleLoginCallback = async (req, res) => {
     let user = await User.findOne({ email });
 
     if (user?.googleId && user.googleId !== googleId) {
-      return res.redirect(loginRedirect('google_account_mismatch'));
+      return res.redirect(loginRedirect('google_account_mismatch', targetClientUrl));
     }
 
     if (!user) {
@@ -383,7 +403,7 @@ export const handleGoogleLoginCallback = async (req, res) => {
       });
 
       if (!invitation && statePayload.intent !== 'signup') {
-        return res.redirect(loginRedirect('invite_required'));
+        return res.redirect(loginRedirect('invite_required', targetClientUrl));
       }
 
       const isCustomerSignup = statePayload.intent === 'signup' && statePayload.accountType === 'customer';
@@ -416,11 +436,15 @@ export const handleGoogleLoginCallback = async (req, res) => {
       res.setAuthCookie(token);
     }
 
-    const callbackUrl = new URL('/auth/callback', process.env.CLIENT_URL || 'http://localhost:3000');
+    const callbackUrl = new URL('/auth/callback', targetClientUrl);
     callbackUrl.searchParams.set('token', token);
     return res.redirect(callbackUrl.toString());
   } catch (error) {
-    console.error('[Google login callback error]:', error);
-    return res.redirect(loginRedirect('google_failed'));
+    const googleDetail =
+      error?.response?.data?.error || error?.message || 'unknown_error';
+    console.error('[Google login callback error]:', googleDetail, error);
+    return res.redirect(
+      loginRedirect('google_failed', targetClientUrl, String(googleDetail).slice(0, 80))
+    );
   }
 };
