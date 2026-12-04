@@ -15,34 +15,34 @@ const navItems = [
 const featureCards = [
   {
     title: 'Compliant Review Requests',
-    description: 'Invite patients to leave honest, unbiased Google reviews after their visits via verified direct links.',
+    description: 'Invite every patient to share honest, unbiased feedback.',
   },
   {
     title: 'AI Response Copilot',
-    description: 'Draft empathetic, healthcare-aware replies in seconds. You review, refine, and approve every word before publishing.',
+    description: 'Draft privacy-aware replies. Your team edits and approves.',
   },
   {
     title: 'Multi-Tenant Reputation Hub',
-    description: 'Track patient sentiment, star ratings, and response performance from one secure, dedicated practice dashboard.',
+    description: 'Track ratings, sentiment, and reply rates at a glance.',
   },
   {
     title: 'Direct Google Publishing',
-    description: 'Connect your Google Business Profile via secure OAuth 2.0 to sync reviews and publish approved responses instantly.',
+    description: 'Sync reviews and publish approved replies in one place.',
   },
 ];
 
 const steps = [
   {
     title: 'Connect',
-    description: 'Authorize your Google Business Profile with official OAuth 2.0 and select your practice location.',
+    description: 'Securely link your Google Business Profile.',
   },
   {
     title: 'Draft with AI',
-    description: 'Receive alerts when patients leave reviews and generate custom drafts aligned with your practice voice.',
+    description: 'Get a thoughtful draft in your practice voice.',
   },
   {
     title: 'Approve & Publish',
-    description: 'Review and edit drafts with total control, publishing approved replies directly to Google Maps in one click.',
+    description: 'Edit, approve, and publish when you are ready.',
   },
 ];
 
@@ -185,64 +185,109 @@ export default function LandingPage() {
 
       <main>
         {/* Hero Section */}
-        <section className="hero-gradient-mesh relative overflow-hidden py-16 sm:py-24 lg:py-28">
-          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-medium text-slate-100 backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-[#0FB5A6]" />
-              Designed with healthcare privacy and security considerations
+        <section className="hero-gradient-mesh hero-marketplace relative overflow-hidden py-14 sm:py-20 lg:py-24">
+          <div className="hero-grid-lines" aria-hidden="true" />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8">
+            <div className="hero-copy">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-slate-100 backdrop-blur-sm">
+                <span className="pulsing-dot h-2 w-2 rounded-full bg-[#43E0C8]" />
+                REVIEW MANAGEMENT, MADE SIMPLE
+              </div>
+
+              <h1 className="max-w-2xl text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Every review.
+                <br />
+                <span className="gold-text-gradient">One clear next step.</span>
+              </h1>
+
+              <p className="mt-5 max-w-lg text-sm leading-6 text-slate-200 sm:text-base sm:leading-7">
+                Collect genuine feedback, draft thoughtful replies, and publish only when your team approves.
+              </p>
+
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                <Link
+                  href="/register"
+                  className="btn-gold-gradient inline-flex min-h-12 items-center justify-center rounded-full px-7 py-3 text-center text-sm font-extrabold shadow-xl"
+                >
+                  Start your free trial <span aria-hidden="true" className="ml-2">→</span>
+                </Link>
+                <Link
+                  href="#pricing"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 bg-white/5 px-6 py-3 text-center text-sm font-semibold text-white transition hover:bg-white/10"
+                >
+                  Compare plans
+                </Link>
+              </div>
+
+              <div className="hero-proof-row mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-medium text-slate-300">
+                <span><span aria-hidden="true" className="mr-1.5 text-[#43E0C8]">✓</span>Human-approved replies</span>
+                <span><span aria-hidden="true" className="mr-1.5 text-[#43E0C8]">✓</span>Official Google connection</span>
+              </div>
             </div>
 
-            <h1 className="text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl max-w-3xl mx-auto leading-tight">
-              Manage your dental practice reviews with <span className="gold-text-gradient">confidence.</span>
-            </h1>
+            <div className="hero-visual" aria-hidden="true">
+              <div className="hero-orbit hero-orbit-back" />
+              <div className="hero-orbit hero-orbit-front" />
+              <div className="hero-floating-card hero-dashboard-card">
+                <div className="hero-window-bar">
+                  <div className="hero-brand-mark">R</div>
+                  <span>Review overview</span>
+                  <span className="hero-preview-label">PREVIEW</span>
+                </div>
+                <div className="hero-dashboard-content">
+                  <div className="hero-dashboard-heading">
+                    <div>
+                      <span className="hero-overline">YOUR PRACTICE</span>
+                      <strong>Reputation at a glance</strong>
+                    </div>
+                    <div className="hero-rating">
+                      <strong>4.9</strong>
+                      <span aria-hidden="true">★★★★★</span>
+                    </div>
+                  </div>
 
-            <p className="mt-6 max-w-xl mx-auto text-sm leading-6 text-slate-200 sm:text-base sm:leading-7">
-              One unified dashboard to collect genuine patient feedback, generate AI-assisted response drafts, and publish approved replies directly to Google Business Profile.
-            </p>
+                  <div className="hero-chart">
+                    <div className="hero-chart-labels"><span>Reviews</span><span>Last 30 days</span></div>
+                    <svg viewBox="0 0 420 110" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="heroChartFill" x1="0" x2="0" y1="0" y2="1">
+                          <stop offset="0%" stopColor="#39D7C2" stopOpacity=".34" />
+                          <stop offset="100%" stopColor="#39D7C2" stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M0 84 C38 78 46 66 78 72 S126 85 155 57 S198 62 224 48 S275 60 302 34 S350 44 374 22 S400 27 420 10 V110 H0 Z" fill="url(#heroChartFill)" />
+                      <path d="M0 84 C38 78 46 66 78 72 S126 85 155 57 S198 62 224 48 S275 60 302 34 S350 44 374 22 S400 27 420 10" fill="none" stroke="#52E2D0" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+                    </svg>
+                  </div>
 
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                href="/register"
-                className="btn-gold-gradient w-full sm:w-auto min-h-12 rounded-full px-8 py-3.5 text-center text-sm font-extrabold shadow-xl"
-              >
-                Get Started with Your Practice →
-              </Link>
-              <Link
-                href="#how-it-works"
-                className="w-full sm:w-auto min-h-12 rounded-full border border-white/20 bg-white/5 px-6 py-3.5 text-center text-xs font-semibold text-white hover:bg-white/10"
-              >
-                See How It Works
-              </Link>
+                  <div className="hero-draft-card">
+                    <div className="hero-draft-icon">✦</div>
+                    <div className="hero-draft-copy">
+                      <strong>Thoughtful reply, ready</strong>
+                      <span>Review it before publishing</span>
+                    </div>
+                    <span className="hero-draft-status">DRAFT</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="hero-float-chip hero-chip-ai">
+                <span className="hero-chip-icon">✦</span>
+                <span><strong>AI draft ready</strong><small>Your voice, your approval</small></span>
+              </div>
+              <div className="hero-float-chip hero-chip-google">
+                <span className="hero-google-mark">G</span>
+                <span><strong>Google reviews</strong><small>All in one place</small></span>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Problem & Solution */}
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid gap-8 lg:grid-cols-2">
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900/75">
-              <p className="text-xs font-bold uppercase tracking-wider text-rose-500">The Challenge</p>
-              <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-                Dental teams spend too much time managing reviews manually.
-              </h2>
-              <ul className="mt-6 space-y-3.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                <li>• Front-desk staff are overwhelmed by patient follow-ups and manual tasks.</li>
-                <li>• Drafting compliant, polite responses to reviews takes valuable clinical time.</li>
-                <li>• Negative feedback often sits unanswered on Google, impacting prospective patients.</li>
-              </ul>
-            </div>
-
-            <div className="rounded-3xl border border-[#0FB5A6]/30 bg-[#ECFFFB] p-6 sm:p-8 shadow-sm dark:border-[#0FB5A6]/40 dark:bg-[#0B1F25]">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#0FB5A6]">The ReviewPilot Solution</p>
-              <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-                Automated workflows where you stay in complete control.
-              </h2>
-              <ul className="mt-6 space-y-3.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
-                <li>• Send compliant, unbiased review invitations to patients via email or SMS.</li>
-                <li>• Generate healthcare-safe response suggestions with your preferred tone.</li>
-                <li>• Publish verified replies straight to Google Maps with a single click.</li>
-              </ul>
-            </div>
+        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="hero-benefit-strip grid grid-cols-1 gap-3 rounded-3xl border border-slate-200/80 bg-white/85 p-4 shadow-lg shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900/75 sm:grid-cols-3 sm:p-5">
+            <div className="hero-benefit"><span>01</span><strong>Collect honest feedback</strong></div>
+            <div className="hero-benefit"><span>02</span><strong>Draft with confidence</strong></div>
+            <div className="hero-benefit"><span>03</span><strong>Publish on your terms</strong></div>
           </div>
         </section>
 
@@ -259,7 +304,7 @@ export default function LandingPage() {
             {featureCards.map((feat) => (
               <div
                 key={feat.title}
-                className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#161B22] shadow-sm hover:shadow transition-shadow"
+                className="hover-lift p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#161B22] shadow-sm"
               >
                 <div className="h-10 w-10 rounded-2xl bg-[#0FB5A6]/10 text-[#0FB5A6] flex items-center justify-center font-bold text-lg mb-4">
                   ✦
@@ -316,9 +361,9 @@ export default function LandingPage() {
             {plans.map((p) => (
               <div
                 key={p.name}
-                className={`p-8 rounded-3xl border flex flex-col justify-between ${
+                className={`pricing-plan p-8 rounded-3xl border flex flex-col justify-between ${
                   p.featured
-                    ? 'border-[#0FB5A6] bg-[#ECFFFB] dark:bg-[#0B1F25] shadow-xl shadow-[#0FB5A6]/10'
+                    ? 'pricing-plan-featured border-[#0FB5A6] bg-[#ECFFFB] dark:bg-[#0B1F25] shadow-xl shadow-[#0FB5A6]/10'
                     : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22]'
                 }`}
               >
