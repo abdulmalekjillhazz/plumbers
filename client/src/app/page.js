@@ -113,12 +113,12 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F7FAFD] text-[#1A2B3C] selection:bg-[#0FB5A6]/20 selection:text-[#0FB5A6] dark:bg-[#0D1117] dark:text-[#F0F6FC]">
+    <div className="min-h-screen bg-[#F4F2EA] text-[#21372F] selection:bg-[#D8F47A]/50 selection:text-[#0A5148] dark:bg-[#0D1714] dark:text-[#F0F4E9]">
       {/* Navigation */}
-      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-[#F7FAFD]/90 backdrop-blur-xl dark:border-slate-800 dark:bg-[#0D1117]/80">
+      <header className="sticky top-0 z-50 border-b border-[#dfe5da] bg-[#F4F2EA]/90 backdrop-blur-xl dark:border-slate-800 dark:bg-[#0D1714]/90">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0FB5A6] text-lg font-bold text-white shadow-lg shadow-[#0FB5A6]/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0A5148] text-lg font-bold text-[#D8F47A] shadow-lg shadow-[#0A5148]/20">
               R
             </div>
             <div className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
@@ -144,7 +144,7 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/register"
-              className="btn-gold-gradient hidden rounded-full px-5 py-2.5 text-xs font-extrabold shadow-lg sm:inline-flex"
+              className="btn-reviewpilot hidden rounded-full px-5 py-2.5 text-xs font-extrabold sm:inline-flex"
             >
               Start Free Trial
             </Link>
@@ -174,7 +174,7 @@ export default function LandingPage() {
               ))}
               <Link
                 href="/register"
-                className="btn-gold-gradient mt-2 min-h-11 rounded-full px-5 py-3 text-center text-xs font-extrabold shadow-lg"
+                className="btn-reviewpilot mt-2 min-h-11 rounded-full px-5 py-3 text-center text-xs font-extrabold"
               >
                 Start Free Trial
               </Link>
@@ -185,106 +185,102 @@ export default function LandingPage() {
 
       <main>
         {/* Hero Section */}
-        <section className="hero-gradient-mesh hero-marketplace relative overflow-hidden py-14 sm:py-20 lg:py-24">
+        <section className="hero-gradient-mesh hero-editorial relative overflow-hidden py-14 sm:py-20 lg:py-24">
           <div className="hero-grid-lines" aria-hidden="true" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8">
             <div className="hero-copy">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-slate-100 backdrop-blur-sm">
-                <span className="pulsing-dot h-2 w-2 rounded-full bg-[#43E0C8]" />
-                REVIEW MANAGEMENT, MADE SIMPLE
+              <div className="hero-eyebrow mb-6 inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.16em]">
+                <span className="hero-eyebrow-mark" />
+                MADE FOR DENTAL PRACTICES
               </div>
 
-              <h1 className="max-w-2xl text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                Every review.
+              <h1 className="hero-headline max-w-2xl text-5xl font-semibold leading-[0.98] tracking-[-0.045em] sm:text-6xl lg:text-7xl">
+                Let your care
                 <br />
-                <span className="gold-text-gradient">One clear next step.</span>
+                <span>be heard.</span>
               </h1>
 
-              <p className="mt-5 max-w-lg text-sm leading-6 text-slate-200 sm:text-base sm:leading-7">
-                Collect genuine feedback, draft thoughtful replies, and publish only when your team approves.
+              <p className="hero-intro mt-6 max-w-lg text-sm leading-7 sm:text-base">
+                Every review deserves a thoughtful reply. Bring feedback, privacy-aware drafts, and team approval into one calm workspace.
               </p>
 
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/register"
-                  className="btn-gold-gradient inline-flex min-h-12 items-center justify-center rounded-full px-7 py-3 text-center text-sm font-extrabold shadow-xl"
+                  className="btn-reviewpilot inline-flex min-h-12 items-center justify-center rounded-full px-7 py-3 text-center text-sm font-extrabold"
                 >
-                  Start your free trial <span aria-hidden="true" className="ml-2">→</span>
+                  Start your free trial <span aria-hidden="true" className="ml-2">↗</span>
                 </Link>
                 <Link
                   href="#pricing"
-                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 bg-white/5 px-6 py-3 text-center text-sm font-semibold text-white transition hover:bg-white/10"
+                  className="btn-outline-reviewpilot inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-center text-sm font-semibold"
                 >
-                  Compare plans
+                  Find your plan
                 </Link>
               </div>
 
-              <div className="hero-proof-row mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-medium text-slate-300">
-                <span><span aria-hidden="true" className="mr-1.5 text-[#43E0C8]">✓</span>Human-approved replies</span>
-                <span><span aria-hidden="true" className="mr-1.5 text-[#43E0C8]">✓</span>Official Google connection</span>
+              <div className="hero-proof-row mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-medium">
+                <span><span aria-hidden="true" className="mr-1.5">↗</span>Human-approved replies</span>
+                <span><span aria-hidden="true" className="mr-1.5">↗</span>Official Google connection</span>
               </div>
             </div>
 
-            <div className="hero-visual" aria-hidden="true">
-              <div className="hero-orbit hero-orbit-back" />
-              <div className="hero-orbit hero-orbit-front" />
-              <div className="hero-floating-card hero-dashboard-card">
-                <div className="hero-window-bar">
-                  <div className="hero-brand-mark">R</div>
-                  <span>Review overview</span>
-                  <span className="hero-preview-label">PREVIEW</span>
-                </div>
-                <div className="hero-dashboard-content">
-                  <div className="hero-dashboard-heading">
-                    <div>
-                      <span className="hero-overline">YOUR PRACTICE</span>
-                      <strong>Reputation at a glance</strong>
-                    </div>
-                    <div className="hero-rating">
-                      <strong>4.9</strong>
-                      <span aria-hidden="true">★★★★★</span>
-                    </div>
-                  </div>
-
-                  <div className="hero-chart">
-                    <div className="hero-chart-labels"><span>Reviews</span><span>Last 30 days</span></div>
-                    <svg viewBox="0 0 420 110" preserveAspectRatio="none">
-                      <defs>
-                        <linearGradient id="heroChartFill" x1="0" x2="0" y1="0" y2="1">
-                          <stop offset="0%" stopColor="#39D7C2" stopOpacity=".34" />
-                          <stop offset="100%" stopColor="#39D7C2" stopOpacity="0" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M0 84 C38 78 46 66 78 72 S126 85 155 57 S198 62 224 48 S275 60 302 34 S350 44 374 22 S400 27 420 10 V110 H0 Z" fill="url(#heroChartFill)" />
-                      <path d="M0 84 C38 78 46 66 78 72 S126 85 155 57 S198 62 224 48 S275 60 302 34 S350 44 374 22 S400 27 420 10" fill="none" stroke="#52E2D0" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-                    </svg>
-                  </div>
-
-                  <div className="hero-draft-card">
-                    <div className="hero-draft-icon">✦</div>
-                    <div className="hero-draft-copy">
-                      <strong>Thoughtful reply, ready</strong>
-                      <span>Review it before publishing</span>
-                    </div>
-                    <span className="hero-draft-status">DRAFT</span>
-                  </div>
-                </div>
+            <div className="hero-art" aria-hidden="true">
+              <div className="hero-art-grid" />
+              <div className="hero-art-disc" />
+              <svg className="hero-tooth" viewBox="0 0 520 520" fill="none">
+                <defs>
+                  <linearGradient id="toothBody" x1="112" y1="94" x2="393" y2="407" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#FFFFFF" />
+                    <stop offset=".45" stopColor="#E8F4E9" />
+                    <stop offset=".76" stopColor="#B9D9CF" />
+                    <stop offset="1" stopColor="#6DA99A" />
+                  </linearGradient>
+                  <linearGradient id="toothEdge" x1="150" y1="130" x2="365" y2="386" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#FFFFFF" stopOpacity=".92" />
+                    <stop offset="1" stopColor="#8EB9AD" stopOpacity=".2" />
+                  </linearGradient>
+                  <linearGradient id="toothMesh" x1="108" y1="176" x2="410" y2="330" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#56B6A2" stopOpacity=".04" />
+                    <stop offset=".55" stopColor="#287E72" stopOpacity=".32" />
+                    <stop offset="1" stopColor="#24695F" stopOpacity=".04" />
+                  </linearGradient>
+                  <filter id="toothShadow" x="30" y="28" width="460" height="470" filterUnits="userSpaceOnUse">
+                    <feGaussianBlur stdDeviation="20" />
+                  </filter>
+                  <clipPath id="toothClip">
+                    <path d="M260 74C229 54 189 61 162 78C136 95 108 101 81 89C47 73 20 94 23 132c3 44 24 79 38 119 12 35 20 80 35 116 11 28 23 44 40 44 20 0 30-30 43-65 13-35 25-65 47-65s34 30 47 65c13 35 23 65 43 65 17 0 29-16 40-44 15-36 23-81 35-116 14-40 35-75 38-119 3-38-24-59-58-43-27 12-55 6-81-11-27-17-67-24-98-4z" />
+                  </clipPath>
+                </defs>
+                <ellipse cx="260" cy="442" rx="145" ry="25" fill="#184D45" fillOpacity=".28" filter="url(#toothShadow)" />
+                <g transform="translate(34 6) rotate(-8 260 260)">
+                  <path
+                    d="M260 74C229 54 189 61 162 78C136 95 108 101 81 89C47 73 20 94 23 132c3 44 24 79 38 119 12 35 20 80 35 116 11 28 23 44 40 44 20 0 30-30 43-65 13-35 25-65 47-65s34 30 47 65c13 35 23 65 43 65 17 0 29-16 40-44 15-36 23-81 35-116 14-40 35-75 38-119 3-38-24-59-58-43-27 12-55 6-81-11-27-17-67-24-98-4z"
+                    fill="url(#toothBody)"
+                    stroke="url(#toothEdge)"
+                    strokeWidth="3"
+                  />
+                  <g clipPath="url(#toothClip)">
+                    <path d="M76 171c86 48 231 48 374-4M57 208c99 56 251 54 414-8M48 247c111 55 274 49 434-13M59 286c117 46 267 37 403-20M76 325c107 35 243 28 361-24M99 361c90 23 201 17 313-24" stroke="url(#toothMesh)" strokeWidth="1.5" />
+                    <path d="M126 93c-22 78-14 189 14 287M173 76c-14 99-2 218 26 327M222 70c-4 108 11 223 37 341M272 70c9 99 24 210 50 326M320 83c23 88 42 193 57 294" stroke="url(#toothMesh)" strokeWidth="1.3" />
+                  </g>
+                  <path d="M169 112c-29 6-47 25-51 55-2 15 1 30 8 43" stroke="#fff" strokeOpacity=".8" strokeWidth="9" strokeLinecap="round" />
+                  <path d="M355 117c19 10 29 27 29 47 0 10-2 19-6 28" stroke="#fff" strokeOpacity=".43" strokeWidth="6" strokeLinecap="round" />
+                </g>
+              </svg>
+              <div className="hero-review-seal">
+                <span className="hero-seal-stars">★★★★★</span>
+                <span className="hero-seal-rule" />
+                <strong>Kind words,</strong>
+                <strong>answered with care.</strong>
               </div>
-
-              <div className="hero-float-chip hero-chip-ai">
-                <span className="hero-chip-icon">✦</span>
-                <span><strong>AI draft ready</strong><small>Your voice, your approval</small></span>
-              </div>
-              <div className="hero-float-chip hero-chip-google">
-                <span className="hero-google-mark">G</span>
-                <span><strong>Google reviews</strong><small>All in one place</small></span>
-              </div>
+              <div className="hero-art-index">REVIEWPILOT <span>/</span> 01</div>
             </div>
           </div>
         </section>
 
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="hero-benefit-strip grid grid-cols-1 gap-3 rounded-3xl border border-slate-200/80 bg-white/85 p-4 shadow-lg shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900/75 sm:grid-cols-3 sm:p-5">
+          <div className="hero-benefit-strip grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="hero-benefit"><span>01</span><strong>Collect honest feedback</strong></div>
             <div className="hero-benefit"><span>02</span><strong>Draft with confidence</strong></div>
             <div className="hero-benefit"><span>03</span><strong>Publish on your terms</strong></div>
@@ -392,7 +388,7 @@ export default function LandingPage() {
                     href="/register"
                     className={`block w-full py-3 rounded-full text-center text-xs font-bold transition-all ${
                       p.featured
-                        ? 'btn-gold-gradient shadow-lg'
+                        ? 'btn-reviewpilot shadow-lg'
                         : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100'
                     }`}
                   >
@@ -434,7 +430,7 @@ export default function LandingPage() {
 
         {/* CTA */}
         <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-[#0A2540] p-8 sm:p-12 text-center text-white shadow-2xl">
+          <div className="rounded-3xl bg-[#173B33] p-8 sm:p-12 text-center text-white shadow-2xl">
             <h2 className="text-2xl sm:text-3xl font-black">
               Ready to streamline your practice reviews?
             </h2>
@@ -444,7 +440,7 @@ export default function LandingPage() {
             <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/register"
-                className="btn-gold-gradient w-full sm:w-auto px-8 py-3 rounded-full text-xs font-extrabold shadow-lg"
+                className="btn-reviewpilot w-full sm:w-auto px-8 py-3 rounded-full text-xs font-extrabold"
               >
                 Get Started for Free
               </Link>
@@ -460,10 +456,10 @@ export default function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0D1117] py-8 text-xs text-slate-500">
+      <footer className="border-t border-[#dfe5da] bg-[#F4F2EA] dark:border-slate-800 dark:bg-[#0D1714] py-8 text-xs text-slate-500">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="h-6 w-6 rounded-lg bg-[#0FB5A6] text-white flex items-center justify-center font-bold text-xs">
+            <div className="h-6 w-6 rounded-lg bg-[#0A5148] text-[#D8F47A] flex items-center justify-center font-bold text-xs">
               R
             </div>
             <span className="font-bold text-slate-800 dark:text-slate-200">ReviewPilot</span>
