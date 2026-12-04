@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const organizationSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
-    ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     industry: { type: String, default: 'Dental Practice', trim: true },
     website: { type: String, trim: true },
     email: { type: String, trim: true, lowercase: true },
