@@ -27,6 +27,7 @@ import serviceRoutes from './routes/service.routes.js';
 import chatRoutes from './routes/chat.routes.js';
 import usageRoutes from './routes/usage.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import notificationRoutes from './routes/notification.routes.js';
 
 dotenv.config();
 
@@ -122,6 +123,7 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/usage', usageRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/demo', demoRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Error handlers
 app.use(notFound);

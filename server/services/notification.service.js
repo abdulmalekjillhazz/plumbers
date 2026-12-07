@@ -1,15 +1,93 @@
 import User from '../models/User.js';
 import Organization from '../models/Organization.js';
+import Notification from '../models/Notification.js';
 import { sendEmail } from '../utils/sendEmail.js';
 import { getPrimaryClientUrl } from '../utils/url.js';
+import { getSocketIO } from '../utils/socketRegistry.js';
+
+/**
+ * Builds a strict tenant- and user-scoped MongoDB filter for reading/updating notifications.
+ */
+export const buildNotificationScopeFilter = (user) => {
+  if (!user) return { _id: null };
+
+  if (user.role === 'customer' || !user.organizationId) {
+    return { recipientUserId: user._id };
+  }
+
+  return {
+    $or: [
+      { recipientUserId: user._id },
+      { organizationId: user.organizationId, recipientUserId: null },
+    ],
+  };
+};
+
+/**
+ * Persists a notification in MongoDB and broadcasts it to connected Socket.io rooms.
+ */
+export const createAndEmitNotification = async ({
+  io = null,
+  recipientUserId = null,
+  organizationId = null,
+  type = 'system',
+  title,
+  body,
+  link = '/dashboard',
+  meta = {},
+}) => {
+  if (!recipientUserId && !organizationId) return null;
+  if (!title || !body) return null;
+
+  try {
+    const notification = await Notification.create({
+      recipientUserId,
+      organizationId,
+      type,
+      title: String(title).slice(0, 140),
+      body: String(body).slice(0, 500),
+      link,
+      meta,
+    });
+
+    const socketServer = io || getSocketIO();
+    if (socketServer) {
+      const payload = { notification: notification.toObject() };
+      if (recipientUserId) {
+        socketServer.to(`user:${recipientUserId.toString()}`).emit('notification:new', payload);
+      } else if (organizationId) {
+        socketServer.to(`org:${organizationId.toString()}`).emit('notification:new', payload);
+      }
+    }
+
+    return notification;
+  } catch (err) {
+    console.error('[Notification] createAndEmitNotification failed:', err.message);
+    return null;
+  }
+};
 
 export const sendNewReviewAlert = async ({ organizationId, review }) => {
   try {
+    const isNegative = review.rating <= 2;
+
+    await createAndEmitNotification({
+      organizationId,
+      type: isNegative ? 'negative_review' : 'new_review',
+      title: isNegative
+        ? `Urgent: ${review.rating}-star review from ${review.customerDisplayName}`
+        : `New ${review.rating}-star review from ${review.customerDisplayName}`,
+      body: review.reviewText
+        ? review.reviewText.slice(0, 200)
+        : 'A patient left a new rating on Google.',
+      link: '/dashboard/reviews',
+      meta: { reviewId: review._id, rating: review.rating },
+    });
+
     const org = await Organization.findById(organizationId);
     const owner = await User.findById(org?.ownerId);
     if (!owner?.email) return;
 
-    const isNegative = review.rating <= 2;
     const stars = '⭐'.repeat(review.rating);
 
     await sendEmail({
@@ -47,6 +125,17 @@ export const sendNewReviewAlert = async ({ organizationId, review }) => {
 
 export const sendResponseConfirmation = async ({ organizationId, review }) => {
   try {
+    await createAndEmitNotification({
+      organizationId,
+      type: 'review_published',
+      title: `Reply published for ${review.customerDisplayName}`,
+      body: review.responseText
+        ? review.responseText.slice(0, 200)
+        : 'Your reply is now live on Google.',
+      link: '/dashboard/reviews',
+      meta: { reviewId: review._id },
+    });
+
     const org = await Organization.findById(organizationId);
     const owner = await User.findById(org?.ownerId);
     if (!owner?.email) return;

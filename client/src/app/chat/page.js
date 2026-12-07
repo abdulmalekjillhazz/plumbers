@@ -11,6 +11,8 @@ import Badge from "../../components/ui/Badge";
 import Toast from "../../components/ui/Toast";
 import EmptyState from "../../components/ui/EmptyState";
 import BrandLogo from "../../components/BrandLogo";
+import NotificationBell from "../../components/NotificationBell";
+import VideoCallPanel from "../../components/VideoCallPanel";
 import { MessageIcon } from "../../components/ui/Icons";
 
 export default function CustomerChatPage() {
@@ -321,6 +323,7 @@ export default function CustomerChatPage() {
           </Link>
 
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <span className="hidden sm:inline text-xs text-slate-500 dark:text-slate-400">
               {user?.name}
             </span>
@@ -432,21 +435,28 @@ export default function CustomerChatPage() {
                   </p>
                 </div>
 
-                <Badge
-                  variant={
-                    activeConversation.mode === "provider_live"
-                      ? "success"
+                <div className="flex items-center gap-2">
+                  <VideoCallPanel
+                    activeConversation={activeConversation}
+                    currentUser={user}
+                    onToast={(message, type = "info") => setToast({ message, type })}
+                  />
+                  <Badge
+                    variant={
+                      activeConversation.mode === "provider_live"
+                        ? "success"
+                        : activeConversation.mode === "closed"
+                          ? "neutral"
+                          : "teal"
+                    }
+                  >
+                    {activeConversation.mode === "provider_live"
+                      ? "Connected Live"
                       : activeConversation.mode === "closed"
-                        ? "neutral"
-                        : "teal"
-                  }
-                >
-                  {activeConversation.mode === "provider_live"
-                    ? "Connected Live"
-                    : activeConversation.mode === "closed"
-                      ? "Resolved"
-                      : "Matching"}
-                </Badge>
+                        ? "Resolved"
+                        : "Matching"}
+                  </Badge>
+                </div>
               </div>
 
               {/* Messages Feed */}

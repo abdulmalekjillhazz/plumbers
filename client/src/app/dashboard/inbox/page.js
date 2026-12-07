@@ -12,6 +12,7 @@ import Toast from "../../../components/ui/Toast";
 import EmptyState from "../../../components/ui/EmptyState";
 import BrandLogo from "../../../components/BrandLogo";
 import WorkspaceNav from "../../../components/WorkspaceNav";
+import VideoCallPanel from "../../../components/VideoCallPanel";
 import { InboxIcon, EditIcon } from "../../../components/ui/Icons";
 
 export default function ProviderInboxPage() {
@@ -370,9 +371,16 @@ export default function ProviderInboxPage() {
                   </p>
                 </div>
 
-                <Button size="sm" variant="secondary" onClick={handleToggleStatus}>
-                  {activeConversation.status === "resolved" ? "Reopen Chat" : "Mark Resolved"}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <VideoCallPanel
+                    activeConversation={activeConversation}
+                    currentUser={user}
+                    onToast={(message, type = "info") => setToast({ message, type })}
+                  />
+                  <Button size="sm" variant="secondary" onClick={handleToggleStatus}>
+                    {activeConversation.status === "resolved" ? "Reopen Chat" : "Mark Resolved"}
+                  </Button>
+                </div>
               </div>
 
               {activeConversation.aiContextSummary && (

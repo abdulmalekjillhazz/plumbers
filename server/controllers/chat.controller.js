@@ -8,6 +8,7 @@ import {
   generateProviderChatDraft,
 } from '../services/chatAi.service.js';
 import { recordUsage } from '../services/usage.service.js';
+import { createAndEmitNotification } from '../services/notification.service.js';
 
 const canAccessConversation = (conv, user) => {
   if (!conv || !user) return false;
@@ -144,6 +145,15 @@ export const createConversation = async (req, res, next) => {
 
     if (populated.organizationId) {
       emitConversationEvent(req, populated, 'conversation_updated', { conversation: populated });
+      await createAndEmitNotification({
+        io: req.app.get('io'),
+        organizationId: conversation.organizationId,
+        type: 'provider_connected',
+        title: `New chat from ${req.user.name}`,
+        body: populated.title || 'A customer started a live chat with your team.',
+        link: '/dashboard/inbox',
+        meta: { conversationId: conversation._id },
+      });
     }
 
     res.status(201).json({
@@ -348,6 +358,16 @@ export const connectToProvider = async (req, res, next) => {
       message: systemMessage,
     });
 
+    await createAndEmitNotification({
+      io: req.app.get('io'),
+      organizationId: org._id,
+      type: 'provider_connected',
+      title: `New customer inquiry from ${req.user.name}`,
+      body: service ? `Connected about ${service.title}` : `Connected with ${org.name}`,
+      link: '/dashboard/inbox',
+      meta: { conversationId: conversation._id },
+    });
+
     res.json({
       success: true,
       message: `Connected to ${org.name}. Live chat is active.`,
@@ -427,6 +447,19 @@ export const sendLiveMessage = async (req, res, next) => {
       lastMessageAt: conversation.lastMessageAt,
       unreadByCustomer: conversation.unreadByCustomer,
       unreadByProvider: conversation.unreadByProvider,
+    });
+
+    await createAndEmitNotification({
+      io: req.app.get('io'),
+      recipientUserId: isCustomerSender ? null : conversation.customerId,
+      organizationId: isCustomerSender ? conversation.organizationId : null,
+      type: 'new_message',
+      title: isCustomerSender
+        ? `New message from ${req.user.name}`
+        : `New reply from ${req.user.name}`,
+      body: content.trim().slice(0, 140),
+      link: isCustomerSender ? '/dashboard/inbox' : '/chat',
+      meta: { conversationId: conversation._id, messageId: message._id },
     });
 
     res.status(201).json({
@@ -516,4 +549,24 @@ export const updateConversationStatus = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+export const getIceServers = async (req, res) => {
+  const iceServers = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+  ];
+
+  if (process.env.TURN_URL) {
+    iceServers.push({
+      urls: process.env.TURN_URL,
+      username: process.env.TURN_USERNAME || undefined,
+      credential: process.env.TURN_CREDENTIAL || undefined,
+    });
+  }
+
+  res.json({
+    success: true,
+    data: { iceServers },
+  });
 };
