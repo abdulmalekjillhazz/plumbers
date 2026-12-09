@@ -12,6 +12,9 @@ export const metadata = {
   title: "ReviewGrin — Reviews, Service Discovery & Live Client Chat",
   description:
     "Collect verified Google reviews, write thoughtful replies, and connect customers directly with trusted service providers via live chat.",
+  verification: {
+    google: "6UOyMQimyUrZyh3pDdWochUcxxG1NugbpEQmo1mERPE",
+  },
   icons: {
     icon: [
       { url: "/logo-light.svg", type: "image/svg+xml" },
