@@ -34,8 +34,10 @@ let socketInstance = null;
 export const isSocketSupported = () => {
   if (typeof window === 'undefined') return false;
   if (process.env.NEXT_PUBLIC_SOCKET_URL) return true;
+  if (window.location.hostname.includes('vercel.app')) return false;
   const target = getSocketUrl();
-  // Vercel Serverless Functions do not support persistent WebSocket servers
+  // Relative /api proxy or Vercel Serverless Functions do not host persistent WebSockets
+  if (!target || target.startsWith('/')) return false;
   return !target.includes('vercel.app');
 };
 

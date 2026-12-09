@@ -1,15 +1,23 @@
 import axios from 'axios';
 
 const resolveApiBaseUrl = () => {
-  if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL;
-  }
-  if (
-    typeof window !== 'undefined' &&
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const isBrowser = typeof window !== 'undefined';
+  const isNonLocalBrowser =
+    isBrowser &&
     window.location.hostname !== 'localhost' &&
-    window.location.hostname !== '127.0.0.1'
-  ) {
-    return 'https://server-jhza.vercel.app/api';
+    window.location.hostname !== '127.0.0.1';
+
+  if (configured) {
+    // Prefer same-origin /api rewrite in production so OAuth cookies and CORS stay first-party
+    if (isNonLocalBrowser && configured.includes('server-jhza.vercel.app')) {
+      return '/api';
+    }
+    return configured;
+  }
+
+  if (isNonLocalBrowser) {
+    return '/api';
   }
   return 'http://localhost:5000/api';
 };
