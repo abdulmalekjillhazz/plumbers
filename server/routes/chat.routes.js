@@ -10,6 +10,11 @@ import {
   updateConversationStatus,
   getIceServers,
 } from '../controllers/chat.controller.js';
+import {
+  initiateCall,
+  pollCallSignals,
+  signalCall,
+} from '../controllers/call.controller.js';
 import { protect } from '../middleware/auth.middleware.js';
 import { requireOrganization } from '../middleware/rbac.middleware.js';
 
@@ -18,6 +23,9 @@ const router = express.Router();
 router.use(protect);
 
 router.get('/ice-servers', getIceServers);
+router.post('/calls/initiate', initiateCall);
+router.get('/calls/poll', pollCallSignals);
+router.post('/calls/:callId/signal', signalCall);
 router.get('/conversations', listConversations);
 router.post('/conversations', createConversation);
 router.get('/conversations/:id/messages', getConversationMessages);

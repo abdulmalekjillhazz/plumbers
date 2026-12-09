@@ -10,7 +10,7 @@ import {
 import { recordUsage } from '../services/usage.service.js';
 import { createAndEmitNotification } from '../services/notification.service.js';
 
-const canAccessConversation = (conv, user) => {
+export const canAccessConversation = (conv, user) => {
   if (!conv || !user) return false;
   if (conv.customerId && conv.customerId.toString() === user._id.toString()) {
     return true;

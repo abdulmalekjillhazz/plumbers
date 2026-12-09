@@ -134,4 +134,84 @@ describe("Notifications & WebRTC Signaling Config API", () => {
     expect(getSocketIO()).toBe(io);
     await new Promise((resolve) => io.close(resolve));
   });
+
+  it("supports HTTP WebRTC call signaling on serverless deployments with strict tenant isolation", async () => {
+    const callId = `test-call-${Date.now()}`;
+
+    // Customer initiates video call
+    const initRes = await request(app)
+      .post("/api/chat/calls/initiate")
+      .set("Authorization", `Bearer ${customerToken}`)
+      .send({ conversationId, callId, callType: "video" });
+    expect(initRes.status).toBe(201);
+    expect(initRes.body.data.status).toBe("ringing");
+
+    // Provider polls and sees incoming ring; unrelated provider sees nothing
+    const [provPoll, otherProvPoll] = await Promise.all([
+      request(app).get("/api/chat/calls/poll").set("Authorization", `Bearer ${providerToken}`),
+      request(app).get("/api/chat/calls/poll").set("Authorization", `Bearer ${otherProviderToken}`),
+    ]);
+    expect(provPoll.status).toBe(200);
+    expect(provPoll.body.data.incomingCall?.callId).toBe(callId);
+    expect(otherProvPoll.body.data.incomingCall).toBeNull();
+
+    // Unrelated provider cannot read or signal the call session
+    const [hijackPoll, hijackSignal] = await Promise.all([
+      request(app)
+        .get(`/api/chat/calls/poll?callId=${callId}`)
+        .set("Authorization", `Bearer ${otherProviderToken}`),
+      request(app)
+        .post(`/api/chat/calls/${callId}/signal`)
+        .set("Authorization", `Bearer ${otherProviderToken}`)
+        .send({ action: "accept" }),
+    ]);
+    expect(hijackPoll.status).toBe(403);
+    expect(hijackSignal.status).toBe(403);
+
+    // Provider accepts -> Customer sends offer + ICE -> Provider sends answer + ICE
+    await request(app)
+      .post(`/api/chat/calls/${callId}/signal`)
+      .set("Authorization", `Bearer ${providerToken}`)
+      .send({ action: "accept" });
+
+    await request(app)
+      .post(`/api/chat/calls/${callId}/signal`)
+      .set("Authorization", `Bearer ${customerToken}`)
+      .send({ action: "offer", sdp: { type: "offer", sdp: "v=0-offer" } });
+
+    await request(app)
+      .post(`/api/chat/calls/${callId}/signal`)
+      .set("Authorization", `Bearer ${customerToken}`)
+      .send({ action: "ice-candidate", candidate: { candidate: "cand-1" } });
+
+    const provSession = await request(app)
+      .get(`/api/chat/calls/poll?callId=${callId}`)
+      .set("Authorization", `Bearer ${providerToken}`);
+    expect(provSession.body.data.session.offer.sdp).toBe("v=0-offer");
+    expect(provSession.body.data.session.peerCandidates.length).toBe(1);
+
+    await request(app)
+      .post(`/api/chat/calls/${callId}/signal`)
+      .set("Authorization", `Bearer ${providerToken}`)
+      .send({ action: "answer", sdp: { type: "answer", sdp: "v=0-answer" } });
+
+    const custSession = await request(app)
+      .get(`/api/chat/calls/poll?callId=${callId}`)
+      .set("Authorization", `Bearer ${customerToken}`);
+    expect(custSession.body.data.session.status).toBe("connected");
+    expect(custSession.body.data.session.answer.sdp).toBe("v=0-answer");
+
+    // Missed call signal creates a notification for recipient
+    await request(app)
+      .post(`/api/chat/calls/${callId}/signal`)
+      .set("Authorization", `Bearer ${customerToken}`)
+      .send({ action: "missed" });
+
+    const provNotifsAfterMiss = await request(app)
+      .get("/api/notifications")
+      .set("Authorization", `Bearer ${providerToken}`);
+    expect(
+      provNotifsAfterMiss.body.data.notifications.some((n) => n.type === "missed_call")
+    ).toBe(true);
+  }, 15000);
 });

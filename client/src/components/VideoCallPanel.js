@@ -70,6 +70,12 @@ export default function VideoCallPanel({
   const callMetaRef = useRef(null);
   const callStateRef = useRef("idle");
 
+  // Deduplication refs for HTTP signaling fallback (Vercel serverless)
+  const handledAcceptRef = useRef(false);
+  const handledOfferRef = useRef(false);
+  const handledAnswerRef = useRef(false);
+  const processedCandidateCountRef = useRef(0);
+
   useEffect(() => {
     callMetaRef.current = callMeta;
   }, [callMeta]);
@@ -77,6 +83,56 @@ export default function VideoCallPanel({
   useEffect(() => {
     callStateRef.current = callState;
   }, [callState]);
+
+  const isRealtimeSocketActive = useCallback(() => {
+    const socket = getSocketClient();
+    return Boolean(socket && isSocketSupported() && socket.connected);
+  }, []);
+
+  const sendSignal = useCallback(
+    async (action, payload = {}) => {
+      const socket = getSocketClient();
+      if (socket && isSocketSupported() && socket.connected) {
+        const socketEvent =
+          action === "initiate"
+            ? "call:initiate"
+            : action === "accept"
+              ? "call:accept"
+              : action === "reject"
+                ? "call:reject"
+                : action === "offer"
+                  ? "call:offer"
+                  : action === "answer"
+                    ? "call:answer"
+                    : action === "ice-candidate"
+                      ? "call:ice-candidate"
+                      : action === "end"
+                        ? "call:end"
+                        : "call:missed";
+
+        return new Promise((resolve) => {
+          socket.emit(socketEvent, payload, (ack) => {
+            resolve(ack || { ok: true });
+          });
+        });
+      }
+
+      if (action === "initiate") {
+        const res = await api.post("/chat/calls/initiate", payload);
+        return { ok: Boolean(res.data?.success) };
+      }
+
+      if (!payload.callId) return { ok: false, error: "callId missing" };
+      const res = await api.post(`/chat/calls/${payload.callId}/signal`, {
+        action,
+        sdp: payload.sdp,
+        candidate: payload.candidate,
+        reason: payload.reason,
+      });
+      return { ok: Boolean(res.data?.success) };
+    },
+    []
+  );
 
   const cleanupCall = useCallback(() => {
     if (ringTimerRef.current) {
@@ -99,6 +155,11 @@ export default function VideoCallPanel({
 
     remoteStreamRef.current = null;
     pendingCandidatesRef.current = [];
+    handledAcceptRef.current = false;
+    handledOfferRef.current = false;
+    handledAnswerRef.current = false;
+    processedCandidateCountRef.current = 0;
+
     if (localVideoRef.current) localVideoRef.current.srcObject = null;
     if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
 
@@ -144,55 +205,57 @@ export default function VideoCallPanel({
     return stream;
   };
 
-  const createPeerConnection = useCallback(async (conversationId, callId) => {
-    const iceServers = await fetchIceServers();
-    const pc = new RTCPeerConnection({ iceServers });
-    const socket = getSocketClient();
+  const createPeerConnection = useCallback(
+    async (conversationId, callId) => {
+      const iceServers = await fetchIceServers();
+      const pc = new RTCPeerConnection({ iceServers });
 
-    remoteStreamRef.current = new MediaStream();
-    if (remoteVideoRef.current) {
-      remoteVideoRef.current.srcObject = remoteStreamRef.current;
-    }
-
-    if (localStreamRef.current) {
-      localStreamRef.current.getTracks().forEach((track) => {
-        pc.addTrack(track, localStreamRef.current);
-      });
-    }
-
-    pc.ontrack = (event) => {
-      event.streams[0]?.getTracks().forEach((track) => {
-        remoteStreamRef.current?.addTrack(track);
-      });
-      if (remoteVideoRef.current && remoteStreamRef.current) {
+      remoteStreamRef.current = new MediaStream();
+      if (remoteVideoRef.current) {
         remoteVideoRef.current.srcObject = remoteStreamRef.current;
       }
-    };
 
-    pc.onicecandidate = (event) => {
-      if (event.candidate && socket) {
-        socket.emit("call:ice-candidate", {
-          conversationId,
-          callId,
-          candidate: event.candidate,
+      if (localStreamRef.current) {
+        localStreamRef.current.getTracks().forEach((track) => {
+          pc.addTrack(track, localStreamRef.current);
         });
       }
-    };
 
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === "connected") {
-        setCallState("connected");
-      } else if (["failed", "disconnected", "closed"].includes(pc.connectionState)) {
-        if (callStateRef.current === "connected") {
-          onToast?.("Video call disconnected.", "info");
-          cleanupCall();
+      pc.ontrack = (event) => {
+        event.streams[0]?.getTracks().forEach((track) => {
+          remoteStreamRef.current?.addTrack(track);
+        });
+        if (remoteVideoRef.current && remoteStreamRef.current) {
+          remoteVideoRef.current.srcObject = remoteStreamRef.current;
         }
-      }
-    };
+      };
 
-    pcRef.current = pc;
-    return pc;
-  }, [cleanupCall, onToast]);
+      pc.onicecandidate = (event) => {
+        if (event.candidate) {
+          sendSignal("ice-candidate", {
+            conversationId,
+            callId,
+            candidate: event.candidate.toJSON ? event.candidate.toJSON() : event.candidate,
+          }).catch(() => {});
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === "connected") {
+          setCallState("connected");
+        } else if (["failed", "disconnected", "closed"].includes(pc.connectionState)) {
+          if (callStateRef.current === "connected") {
+            onToast?.("Video call disconnected.", "info");
+            cleanupCall();
+          }
+        }
+      };
+
+      pcRef.current = pc;
+      return pc;
+    },
+    [cleanupCall, onToast, sendSignal]
+  );
 
   const flushPendingCandidates = async (pc) => {
     while (pendingCandidatesRef.current.length > 0) {
@@ -205,17 +268,107 @@ export default function VideoCallPanel({
     }
   };
 
+  const handleAcceptSignal = useCallback(
+    async (callId) => {
+      const meta = callMetaRef.current;
+      if (!meta || callId !== meta.callId || handledAcceptRef.current) return;
+      handledAcceptRef.current = true;
+
+      if (ringTimerRef.current) {
+        clearTimeout(ringTimerRef.current);
+        ringTimerRef.current = null;
+      }
+
+      try {
+        setCallState("connecting");
+        const pc = await createPeerConnection(meta.conversationId, meta.callId);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await sendSignal("offer", {
+          conversationId: meta.conversationId,
+          callId: meta.callId,
+          sdp: { type: offer.type, sdp: offer.sdp },
+        });
+      } catch (err) {
+        onToast?.(err.message || "Failed to establish video connection.", "error");
+        cleanupCall();
+      }
+    },
+    [cleanupCall, createPeerConnection, onToast, sendSignal]
+  );
+
+  const handleOfferSignal = useCallback(
+    async (callId, sdp) => {
+      const meta = callMetaRef.current;
+      if (!meta || callId !== meta.callId || !pcRef.current || !sdp || handledOfferRef.current) {
+        return;
+      }
+      handledOfferRef.current = true;
+
+      try {
+        await pcRef.current.setRemoteDescription(new RTCSessionDescription(sdp));
+        await flushPendingCandidates(pcRef.current);
+        const answer = await pcRef.current.createAnswer();
+        await pcRef.current.setLocalDescription(answer);
+        await sendSignal("answer", {
+          conversationId: meta.conversationId,
+          callId: meta.callId,
+          sdp: { type: answer.type, sdp: answer.sdp },
+        });
+
+        const code = await computeSafetyCode(answer.sdp, sdp.sdp);
+        if (code) setSafetyCode(code);
+        setCallState("connected");
+      } catch (err) {
+        onToast?.(err.message || "Error answering video call.", "error");
+        cleanupCall();
+      }
+    },
+    [cleanupCall, onToast, sendSignal]
+  );
+
+  const handleAnswerSignal = useCallback(
+    async (callId, sdp) => {
+      const meta = callMetaRef.current;
+      if (!meta || callId !== meta.callId || !pcRef.current || !sdp || handledAnswerRef.current) {
+        return;
+      }
+      handledAnswerRef.current = true;
+
+      try {
+        await pcRef.current.setRemoteDescription(new RTCSessionDescription(sdp));
+        await flushPendingCandidates(pcRef.current);
+
+        const code = await computeSafetyCode(pcRef.current.localDescription?.sdp, sdp.sdp);
+        if (code) setSafetyCode(code);
+        setCallState("connected");
+      } catch (err) {
+        onToast?.(err.message || "Error finalizing video connection.", "error");
+        cleanupCall();
+      }
+    },
+    [cleanupCall, onToast]
+  );
+
+  const handleIceCandidateSignal = useCallback(async (callId, candidate) => {
+    const meta = callMetaRef.current;
+    if (!meta || callId !== meta.callId || !candidate) return;
+
+    const pc = pcRef.current;
+    if (pc && pc.remoteDescription) {
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(candidate));
+      } catch {
+        // Ignore stale candidates
+      }
+    } else {
+      pendingCandidatesRef.current.push(candidate);
+    }
+  }, []);
+
   const handleStartCall = async () => {
     if (!activeConversation || activeConversation.mode !== "provider_live") {
       onToast?.("Connect to a live conversation before starting a video call.", "error");
-      return;
-    }
-    const socket = getSocketClient();
-    if (!socket || !isSocketSupported()) {
-      onToast?.(
-        "Real-time video calling requires a persistent Socket.io backend connection.",
-        "error"
-      );
       return;
     }
 
@@ -235,29 +388,26 @@ export default function VideoCallPanel({
       });
       setCallState("outgoing");
 
-      socket.emit(
-        "call:initiate",
-        {
-          conversationId: activeConversation._id,
-          callId,
-          callType: "video",
-        },
-        (ack) => {
-          if (ack && !ack.ok) {
-            onToast?.(ack.error || "Unable to start video call.", "error");
-            cleanupCall();
-          }
-        }
-      );
+      const ack = await sendSignal("initiate", {
+        conversationId: activeConversation._id,
+        callId,
+        callType: "video",
+      });
+
+      if (ack && !ack.ok) {
+        onToast?.(ack.error || "Unable to start video call.", "error");
+        cleanupCall();
+        return;
+      }
 
       ringTimerRef.current = setTimeout(() => {
         if (callStateRef.current === "outgoing") {
-          socket.emit("call:end", { conversationId: activeConversation._id, callId });
-          socket.emit("call:missed", {
+          sendSignal("end", { conversationId: activeConversation._id, callId }).catch(() => {});
+          sendSignal("missed", {
             conversationId: activeConversation._id,
             callId,
             callType: "video",
-          });
+          }).catch(() => {});
           onToast?.("No answer. Missed call notification sent.", "info");
           cleanupCall();
         }
@@ -270,55 +420,52 @@ export default function VideoCallPanel({
 
   const handleAcceptIncoming = async () => {
     const meta = callMetaRef.current;
-    const socket = getSocketClient();
-    if (!meta || !socket) return;
+    if (!meta) return;
 
     try {
       await acquireLocalMedia();
       await createPeerConnection(meta.conversationId, meta.callId);
       setCallState("connecting");
-      socket.emit("call:accept", {
+      await sendSignal("accept", {
         conversationId: meta.conversationId,
         callId: meta.callId,
       });
     } catch (err) {
       onToast?.(err.message || "Camera/microphone permission denied.", "error");
-      socket.emit("call:reject", {
+      sendSignal("reject", {
         conversationId: meta.conversationId,
         callId: meta.callId,
         reason: "media_error",
-      });
+      }).catch(() => {});
       cleanupCall();
     }
   };
 
   const handleRejectIncoming = () => {
     const meta = callMetaRef.current;
-    const socket = getSocketClient();
-    if (meta && socket) {
-      socket.emit("call:reject", {
+    if (meta) {
+      sendSignal("reject", {
         conversationId: meta.conversationId,
         callId: meta.callId,
         reason: "declined",
-      });
+      }).catch(() => {});
     }
     cleanupCall();
   };
 
   const handleEndCall = () => {
     const meta = callMetaRef.current;
-    const socket = getSocketClient();
-    if (meta && socket) {
-      socket.emit("call:end", {
+    if (meta) {
+      sendSignal("end", {
         conversationId: meta.conversationId,
         callId: meta.callId,
-      });
+      }).catch(() => {});
       if (callStateRef.current === "outgoing") {
-        socket.emit("call:missed", {
+        sendSignal("missed", {
           conversationId: meta.conversationId,
           callId: meta.callId,
           callType: "video",
-        });
+        }).catch(() => {});
       }
     }
     cleanupCall();
@@ -355,7 +502,7 @@ export default function VideoCallPanel({
     }
   }, [callState]);
 
-  // Listen for WebRTC signaling events on Socket.io
+  // Real-time Socket.io listeners (when persistent WebSocket is available)
   useEffect(() => {
     if (!currentUser) return;
     const socket = getSocketClient();
@@ -379,89 +526,11 @@ export default function VideoCallPanel({
       setCallState("incoming");
     };
 
-    const onAccepted = async (payload) => {
-      const meta = callMetaRef.current;
-      if (!meta || payload.callId !== meta.callId) return;
-      if (ringTimerRef.current) {
-        clearTimeout(ringTimerRef.current);
-        ringTimerRef.current = null;
-      }
-
-      try {
-        setCallState("connecting");
-        const pc = await createPeerConnection(meta.conversationId, meta.callId);
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        socket.emit("call:offer", {
-          conversationId: meta.conversationId,
-          callId: meta.callId,
-          sdp: offer,
-        });
-      } catch (err) {
-        onToast?.(err.message || "Failed to establish video connection.", "error");
-        cleanupCall();
-      }
-    };
-
-    const onOffer = async (payload) => {
-      const meta = callMetaRef.current;
-      if (!meta || payload.callId !== meta.callId || !pcRef.current) return;
-
-      try {
-        await pcRef.current.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-        await flushPendingCandidates(pcRef.current);
-        const answer = await pcRef.current.createAnswer();
-        await pcRef.current.setLocalDescription(answer);
-        socket.emit("call:answer", {
-          conversationId: meta.conversationId,
-          callId: meta.callId,
-          sdp: answer,
-        });
-
-        const code = await computeSafetyCode(answer.sdp, payload.sdp.sdp);
-        if (code) setSafetyCode(code);
-        setCallState("connected");
-      } catch (err) {
-        onToast?.(err.message || "Error answering video call.", "error");
-        cleanupCall();
-      }
-    };
-
-    const onAnswer = async (payload) => {
-      const meta = callMetaRef.current;
-      if (!meta || payload.callId !== meta.callId || !pcRef.current) return;
-
-      try {
-        await pcRef.current.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-        await flushPendingCandidates(pcRef.current);
-
-        const code = await computeSafetyCode(
-          pcRef.current.localDescription?.sdp,
-          payload.sdp.sdp
-        );
-        if (code) setSafetyCode(code);
-        setCallState("connected");
-      } catch (err) {
-        onToast?.(err.message || "Error finalizing video connection.", "error");
-        cleanupCall();
-      }
-    };
-
-    const onIceCandidate = async (payload) => {
-      const meta = callMetaRef.current;
-      if (!meta || payload.callId !== meta.callId || !payload.candidate) return;
-
-      const pc = pcRef.current;
-      if (pc && pc.remoteDescription) {
-        try {
-          await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
-        } catch {
-          // Ignore stale candidates
-        }
-      } else {
-        pendingCandidatesRef.current.push(payload.candidate);
-      }
-    };
+    const onAccepted = (payload) => handleAcceptSignal(payload.callId);
+    const onOffer = (payload) => handleOfferSignal(payload.callId, payload.sdp);
+    const onAnswer = (payload) => handleAnswerSignal(payload.callId, payload.sdp);
+    const onIceCandidate = (payload) =>
+      handleIceCandidateSignal(payload.callId, payload.candidate);
 
     const onRejected = (payload) => {
       const meta = callMetaRef.current;
@@ -497,7 +566,103 @@ export default function VideoCallPanel({
       socket.off("call:rejected", onRejected);
       socket.off("call:ended", onEnded);
     };
-  }, [currentUser, cleanupCall, createPeerConnection, onToast]);
+  }, [
+    currentUser,
+    cleanupCall,
+    onToast,
+    handleAcceptSignal,
+    handleOfferSignal,
+    handleAnswerSignal,
+    handleIceCandidateSignal,
+  ]);
+
+  // Serverless HTTP signaling poll fallback (runs on Vercel when Socket.io is unavailable)
+  useEffect(() => {
+    if (!currentUser) return;
+
+    const intervalMs =
+      callState === "idle" ? 2500 : callState === "connected" ? 2000 : 1000;
+
+    const timer = setInterval(async () => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      if (isRealtimeSocketActive()) return;
+
+      try {
+        const meta = callMetaRef.current;
+        if (callStateRef.current === "idle") {
+          const res = await api.get("/chat/calls/poll");
+          const incoming = res.data?.data?.incomingCall;
+          if (incoming && callStateRef.current === "idle") {
+            setCallMeta({
+              callId: incoming.callId,
+              conversationId: incoming.conversationId,
+              peerName: incoming.fromName || "Caller",
+              callType: incoming.callType || "video",
+            });
+            setCallState("incoming");
+          }
+          return;
+        }
+
+        if (!meta?.callId) return;
+        const res = await api.get("/chat/calls/poll", { params: { callId: meta.callId } });
+        const session = res.data?.data?.session;
+        if (!session) return;
+
+        if (session.status === "rejected") {
+          onToast?.(
+            session.rejectReason === "busy"
+              ? "User is currently on another call."
+              : "Call declined.",
+            "info"
+          );
+          cleanupCall();
+          return;
+        }
+
+        if (session.status === "ended" || session.status === "missed") {
+          if (callStateRef.current !== "idle") {
+            onToast?.("Video call ended.", "info");
+            cleanupCall();
+          }
+          return;
+        }
+
+        if (callStateRef.current === "outgoing" && session.status === "accepted") {
+          await handleAcceptSignal(session.callId);
+        }
+
+        if (callStateRef.current === "connecting" && session.offer && !handledOfferRef.current) {
+          await handleOfferSignal(session.callId, session.offer);
+        }
+
+        if (session.answer && !handledAnswerRef.current && callStateRef.current === "connecting") {
+          await handleAnswerSignal(session.callId, session.answer);
+        }
+
+        const peerCandidates = session.peerCandidates || [];
+        while (processedCandidateCountRef.current < peerCandidates.length) {
+          const cand = peerCandidates[processedCandidateCountRef.current];
+          processedCandidateCountRef.current += 1;
+          await handleIceCandidateSignal(session.callId, cand);
+        }
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, intervalMs);
+
+    return () => clearInterval(timer);
+  }, [
+    currentUser,
+    callState,
+    isRealtimeSocketActive,
+    cleanupCall,
+    onToast,
+    handleAcceptSignal,
+    handleOfferSignal,
+    handleAnswerSignal,
+    handleIceCandidateSignal,
+  ]);
 
   const canCall = activeConversation?.mode === "provider_live";
 

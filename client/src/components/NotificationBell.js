@@ -103,14 +103,25 @@ export default function NotificationBell({ darkBar = false }) {
   // Polling fallback when Socket.io is unavailable (e.g. serverless deployment)
   useEffect(() => {
     if (!user) return;
-    const timer = setInterval(() => {
+    const isCallPage = pathname === "/dashboard/inbox" || pathname === "/chat";
+
+    const timer = setInterval(async () => {
       if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
       const socket = getSocketClient();
       if (socket?.connected) return;
       fetchNotifications();
-    }, 25000);
+
+      if (!isCallPage) {
+        try {
+          const callRes = await api.get("/chat/calls/poll");
+          setIncomingCallBanner(callRes.data?.data?.incomingCall || null);
+        } catch {
+          // Ignore transient poll errors
+        }
+      }
+    }, 6000);
     return () => clearInterval(timer);
-  }, [user, fetchNotifications]);
+  }, [user, pathname, fetchNotifications]);
 
   useEffect(() => {
     const handleOutsideClick = (e) => {
