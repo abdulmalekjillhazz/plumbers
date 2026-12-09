@@ -7,7 +7,7 @@ export default function PublicPageShell({ title, subtitle, updatedAt, children }
     <div className="min-h-screen flex flex-col bg-[#F4F2EA] text-[#21372F] dark:bg-[#0D1714] dark:text-[#F0F4E9]">
       <header className="sticky top-0 z-40 border-b border-[#dfe5da] bg-[#F4F2EA]/90 backdrop-blur-xl dark:border-slate-800 dark:bg-[#0D1714]/90">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link href="/" prefetch={true} className="flex items-center gap-2.5">
             <BrandLogo size={34} />
             <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
               ReviewGrin
@@ -15,18 +15,19 @@ export default function PublicPageShell({ title, subtitle, updatedAt, children }
           </Link>
 
           <nav className="flex items-center gap-4 text-xs font-semibold">
-            <Link href="/faq" className="hover:text-[#0FB5A6]">
+            <Link href="/#faq" className="hover:text-[#0FB5A6]">
               FAQ
             </Link>
-            <Link href="/privacy" className="hover:text-[#0FB5A6]">
+            <Link href="/privacy" prefetch={true} className="hover:text-[#0FB5A6]">
               Privacy
             </Link>
-            <Link href="/terms" className="hover:text-[#0FB5A6]">
+            <Link href="/terms" prefetch={true} className="hover:text-[#0FB5A6]">
               Terms
             </Link>
             <ThemeToggle />
             <Link
               href="/login"
+              prefetch={true}
               className="rounded-full bg-[#173B33] px-4 py-2 text-white hover:opacity-90 dark:bg-[#0FB5A6] dark:text-[#0A2540]"
             >
               Sign in
@@ -67,10 +68,10 @@ export default function PublicPageShell({ title, subtitle, updatedAt, children }
             <span className="font-bold text-slate-800 dark:text-slate-200">ReviewGrin</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/" className="hover:text-[#0FB5A6]">Home</Link>
-            <Link href="/faq" className="hover:text-[#0FB5A6]">FAQ</Link>
-            <Link href="/privacy" className="hover:text-[#0FB5A6]">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-[#0FB5A6]">Terms &amp; Conditions</Link>
+            <Link href="/" prefetch={true} className="hover:text-[#0FB5A6]">Home</Link>
+            <Link href="/#faq" className="hover:text-[#0FB5A6]">FAQ</Link>
+            <Link href="/privacy" prefetch={true} className="hover:text-[#0FB5A6]">Privacy Policy</Link>
+            <Link href="/terms" prefetch={true} className="hover:text-[#0FB5A6]">Terms &amp; Conditions</Link>
           </div>
           <p>© {new Date().getFullYear()} ReviewGrin. All rights reserved.</p>
         </div>

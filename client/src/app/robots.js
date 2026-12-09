@@ -8,7 +8,7 @@ export default function robots() {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/privacy", "/terms", "/faq", "/login", "/register"],
+        allow: ["/", "/privacy", "/terms", "/login", "/register"],
         disallow: ["/dashboard", "/admin", "/chat", "/auth", "/api", "/review"],
       },
     ],
