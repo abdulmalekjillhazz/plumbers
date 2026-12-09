@@ -31,17 +31,33 @@ export const getAllowedClientOrigins = () => {
 export const getPrimaryClientUrl = (req = null) => {
   const allowed = getAllowedClientOrigins();
 
+  const tryMatchOrigin = (candidate) => {
+    if (typeof candidate !== 'string' || !candidate.trim()) return null;
+    try {
+      const parsed = new URL(candidate).origin.replace(/\/+$/, '');
+      return allowed.includes(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  };
+
+  if (req?.query?.clientOrigin) {
+    const matched = tryMatchOrigin(req.query.clientOrigin);
+    if (matched) return matched;
+  }
+
   if (req?.headers) {
-    const rawOrigin = req.headers.origin || req.headers.referer;
-    if (typeof rawOrigin === 'string') {
-      try {
-        const parsedOrigin = new URL(rawOrigin).origin.replace(/\/+$/, '');
-        if (allowed.includes(parsedOrigin)) {
-          return parsedOrigin;
-        }
-      } catch {
-        // Ignore invalid origin/referer headers
-      }
+    for (const headerVal of [req.headers.origin, req.headers.referer]) {
+      const matched = tryMatchOrigin(headerVal);
+      if (matched) return matched;
+    }
+
+    const xfHost = req.headers['x-forwarded-host'];
+    if (typeof xfHost === 'string' && xfHost.trim()) {
+      const cleanHost = xfHost.split(',')[0].trim();
+      const proto = isLocalHostHeader(cleanHost) ? 'http' : 'https';
+      const matched = tryMatchOrigin(`${proto}://${cleanHost}`);
+      if (matched) return matched;
     }
   }
 

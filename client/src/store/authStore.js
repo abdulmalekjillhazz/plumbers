@@ -58,7 +58,10 @@ export const useAuthStore = create(
       },
 
       initiateGoogleOAuth: async (intent = 'login', accountType = 'provider') => {
-        const res = await api.get('/auth/google/url', { params: { intent, accountType } });
+        const clientOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;
+        const res = await api.get('/auth/google/url', {
+          params: { intent, accountType, clientOrigin },
+        });
         const url = res.data?.data?.url;
         if (!url) {
           throw new Error('The server did not return a Google sign-in URL.');

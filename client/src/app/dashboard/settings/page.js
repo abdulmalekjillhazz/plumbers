@@ -110,6 +110,12 @@ function SettingsContent() {
         setToast({ message: 'Google Business Profile connected successfully!', type: 'success' });
       } else if (googleParam === 'denied') {
         setToast({ message: 'Google connection was cancelled or access denied.', type: 'error' });
+      } else if (googleParam === 'missing_params') {
+        setToast({ message: 'Google callback was missing authorization parameters.', type: 'error' });
+      } else if (googleParam === 'state_invalid') {
+        setToast({ message: 'Google connection state expired or did not match. Please try again.', type: 'error' });
+      } else if (googleParam === 'exchange_failed') {
+        setToast({ message: 'Could not exchange Google authorization code. Check redirect URI in Google Cloud Console.', type: 'error' });
       }
 
       const billingParam = searchParams.get('billing');
@@ -153,7 +159,8 @@ function SettingsContent() {
   // Connect Google
   const handleConnectGoogle = async () => {
     try {
-      const res = await api.get('/google/auth-url');
+      const clientOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;
+      const res = await api.get('/google/auth-url', { params: { clientOrigin } });
       if (res.data?.data?.url) {
         window.location.href = res.data.data.url;
       }
