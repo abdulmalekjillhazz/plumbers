@@ -107,6 +107,11 @@ app.get('/', (req, res) => {
   });
 });
 
+// Google Search Console verification file (for backend domain verification if needed)
+app.get('/google9eda972d48a95b07.html', (req, res) => {
+  res.type('text/html').send('google-site-verification: google9eda972d48a95b07.html');
+});
+
 // Route mounting
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
