@@ -217,6 +217,13 @@ function RegisterForm() {
             Sign in
           </Link>
         </p>
+
+        <p className="text-center text-[11px] text-slate-400 mt-4">
+          By continuing, you agree to our{' '}
+          <Link href="/terms" className="hover:underline">Terms &amp; Conditions</Link>
+          {' and '}
+          <Link href="/privacy" className="hover:underline">Privacy Policy</Link>.
+        </p>
       </div>
     </div>
   );

@@ -8,10 +8,43 @@ const poppins = Poppins({
   display: "swap",
 });
 
+const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://reviewgrin.vercel.app").replace(
+  /\/+$/,
+  ""
+);
+
 export const metadata = {
-  title: "ReviewGrin — Reviews, Service Discovery & Live Client Chat",
+  metadataBase: new URL(SITE_URL),
+  title: "ReviewGrin — Google Review Management, AI Replies & Live Client Chat",
   description:
-    "Collect verified Google reviews, write thoughtful replies, and connect customers directly with trusted service providers via live chat.",
+    "Collect verified Google reviews, draft privacy-safe AI replies, send review invitations, and connect customers with service providers via live chat and encrypted video.",
+  keywords: [
+    "Google review management",
+    "Google Business Profile software",
+    "AI review reply generator",
+    "dental reputation management",
+    "service provider live chat",
+    "ReviewGrin",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "ReviewGrin — Google Review Management, AI Replies & Live Client Chat",
+    description:
+      "Manage verified Google reviews, draft compliant AI responses, and connect with customers via real-time chat.",
+    url: SITE_URL,
+    siteName: "ReviewGrin",
+    type: "website",
+    images: [{ url: "/logo-256.png", width: 256, height: 256, alt: "ReviewGrin Logo" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "ReviewGrin — Google Review Management & Live Chat",
+    description:
+      "Collect verified Google reviews, write thoughtful AI replies, and chat live with customers.",
+    images: ["/logo-256.png"],
+  },
   verification: {
     google: "6UOyMQimyUrZyh3pDdWochUcxxG1NugbpEQmo1mERPE",
   },

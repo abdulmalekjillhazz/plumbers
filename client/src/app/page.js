@@ -434,6 +434,12 @@ export default function LandingPage() {
             <span className="font-bold text-slate-800 dark:text-slate-200">ReviewGrin</span>
             <span>— Practice Reputation Management</span>
           </div>
+          <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-5 font-medium">
+            <Link href="/faq" className="hover:text-[#0FB5A6]">FAQ</Link>
+            <Link href="/privacy" className="hover:text-[#0FB5A6]">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-[#0FB5A6]">Terms &amp; Conditions</Link>
+            <Link href="/login" className="hover:text-[#0FB5A6]">Sign in</Link>
+          </nav>
           <p>© {new Date().getFullYear()} ReviewGrin. All rights reserved.</p>
         </div>
       </footer>

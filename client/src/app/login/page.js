@@ -240,6 +240,14 @@ function LoginForm() {
             Create an account
           </Link>
         </p>
+
+        <p className="text-center text-[11px] text-slate-400 mt-4">
+          <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
+          {' • '}
+          <Link href="/terms" className="hover:underline">Terms &amp; Conditions</Link>
+          {' • '}
+          <Link href="/faq" className="hover:underline">FAQ</Link>
+        </p>
       </div>
 
       {/* Forgot Password Modal */}
