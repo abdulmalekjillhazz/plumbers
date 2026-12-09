@@ -37,8 +37,32 @@ function LoginForm() {
     }
     if (error === 'invite_required') {
       return {
-        message: 'No practice account found for this Google email. Please register first or request an invitation.',
+        message: 'No practice account found for this Google email. Please sign up with Google on Create Account first.',
         type: 'warning',
+      };
+    }
+    if (error === 'no_code') {
+      return {
+        message: 'Google sign-in was canceled before completion. Please try again.',
+        type: 'warning',
+      };
+    }
+    if (error === 'google_state') {
+      return {
+        message: 'Google sign-in session expired or did not match this domain. Please try again.',
+        type: 'error',
+      };
+    }
+    if (error === 'google_unverified') {
+      return {
+        message: 'Your Google account email is not verified.',
+        type: 'error',
+      };
+    }
+    if (error === 'google_account_mismatch') {
+      return {
+        message: 'This email is linked to a different Google account ID.',
+        type: 'error',
       };
     }
     return { message: '', type: 'info' };

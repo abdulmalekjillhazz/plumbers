@@ -4,16 +4,15 @@ import GoogleToken from '../models/GoogleToken.js';
 import Location from '../models/Location.js';
 import Review from '../models/Review.js';
 import { sendNewReviewAlert } from './notification.service.js';
-import { getApiBaseUrl } from '../utils/url.js';
+import { cleanEnv, resolveOAuthRedirectUri } from '../utils/url.js';
 
 const getBusinessRedirectUri = (req = null) =>
-  process.env.GOOGLE_REDIRECT_URI ||
-  `${getApiBaseUrl(req)}/api/google/callback`;
+  resolveOAuthRedirectUri(req, process.env.GOOGLE_REDIRECT_URI, '/api/google/callback');
 
 export const getOAuthClient = (req = null) => {
   return new google.auth.OAuth2(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
+    cleanEnv(process.env.GOOGLE_CLIENT_ID),
+    cleanEnv(process.env.GOOGLE_CLIENT_SECRET),
     getBusinessRedirectUri(req)
   );
 };

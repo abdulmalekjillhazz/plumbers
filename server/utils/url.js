@@ -1,9 +1,24 @@
 const DEFAULT_CLIENT_URL = 'http://localhost:3000';
 const DEFAULT_API_URL = 'http://localhost:5000';
 
+export const cleanEnv = (val) =>
+  val ? String(val).replace(/^["']|["']$/g, '').trim() : '';
+
+const isLocalHostHeader = (host = '') => {
+  const clean = String(host).split(':')[0].trim().toLowerCase();
+  return clean === 'localhost' || clean === '127.0.0.1';
+};
+
+export const isLocalRequest = (req = null) => {
+  if (!req?.headers) return false;
+  const host = req.headers['x-forwarded-host'] || req.headers.host || req.get?.('host') || '';
+  return isLocalHostHeader(host);
+};
+
 export const getAllowedClientOrigins = () => {
   const raw =
-    process.env.CLIENT_URL || 'https://client-w32x.vercel.app,http://localhost:3000';
+    cleanEnv(process.env.CLIENT_URL) ||
+    'https://reviewgrin.vercel.app,https://client-w32x.vercel.app,http://localhost:3000';
   return raw
     .split(',')
     .map((u) => u.trim().replace(/\/+$/, ''))
@@ -34,15 +49,23 @@ export const getPrimaryClientUrl = (req = null) => {
 };
 
 /**
- * Resolves the backend API base URL from API_URL, request host, or Vercel runtime env.
+ * Resolves the backend API base URL, keeping local requests on localhost even if API_URL is set.
  */
 export const getApiBaseUrl = (req = null) => {
-  if (process.env.API_URL && process.env.API_URL.trim()) {
-    return process.env.API_URL.trim().replace(/\/+$/, '');
+  if (req?.headers) {
+    const host = req.headers['x-forwarded-host'] || req.headers.host || req.get?.('host');
+    if (host && isLocalHostHeader(host)) {
+      return `http://${host}`;
+    }
+  }
+
+  const configuredApiUrl = cleanEnv(process.env.API_URL);
+  if (configuredApiUrl) {
+    return configuredApiUrl.replace(/\/+$/, '');
   }
 
   if (req?.headers) {
-    const host = req.headers['x-forwarded-host'] || req.get?.('host');
+    const host = req.headers['x-forwarded-host'] || req.headers.host || req.get?.('host');
     if (host && !String(host).startsWith('127.0.0.1:')) {
       const protoHeader = req.headers['x-forwarded-proto'];
       const proto = protoHeader
@@ -64,8 +87,26 @@ export const getApiBaseUrl = (req = null) => {
   return DEFAULT_API_URL;
 };
 
+/**
+ * Resolves an OAuth callback URI: uses the local request origin during local dev,
+ * otherwise uses the configured env override or production API base URL.
+ */
+export const resolveOAuthRedirectUri = (req, configuredEnvUri, callbackPath) => {
+  if (isLocalRequest(req)) {
+    return `${getApiBaseUrl(req)}${callbackPath}`;
+  }
+  const configured = cleanEnv(configuredEnvUri);
+  if (configured) {
+    return configured;
+  }
+  return `${getApiBaseUrl(req)}${callbackPath}`;
+};
+
 export default {
+  cleanEnv,
+  isLocalRequest,
   getAllowedClientOrigins,
   getPrimaryClientUrl,
   getApiBaseUrl,
+  resolveOAuthRedirectUri,
 };

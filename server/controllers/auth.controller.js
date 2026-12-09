@@ -8,9 +8,12 @@ import Invitation from '../models/Invitation.js';
 import { hashPassword, comparePassword, findUserByEmail } from '../services/auth.service.js';
 import generateToken from '../utils/generateToken.js';
 import { sendEmail } from '../utils/sendEmail.js';
-import { getPrimaryClientUrl, getApiBaseUrl, getAllowedClientOrigins } from '../utils/url.js';
-
-const cleanEnv = (val) => (val ? String(val).replace(/^["']|["']$/g, '').trim() : '');
+import {
+  cleanEnv,
+  getPrimaryClientUrl,
+  getAllowedClientOrigins,
+  resolveOAuthRedirectUri,
+} from '../utils/url.js';
 
 const isSuperAdminEmail = (email) => {
   const list = (process.env.SUPERADMIN_EMAILS || process.env.SUPERADMIN_EMAIL || '')
@@ -21,8 +24,7 @@ const isSuperAdminEmail = (email) => {
 };
 
 const getGoogleLoginRedirectUri = (req = null) =>
-  cleanEnv(process.env.GOOGLE_LOGIN_REDIRECT_URI) ||
-  `${getApiBaseUrl(req)}/api/auth/google/callback`;
+  resolveOAuthRedirectUri(req, process.env.GOOGLE_LOGIN_REDIRECT_URI, '/api/auth/google/callback');
 
 const getOAuthClient = (req = null) =>
   new google.auth.OAuth2(
@@ -370,22 +372,31 @@ export const getGoogleLoginUrl = (req, res) => {
 export const handleGoogleLoginCallback = async (req, res) => {
   let targetClientUrl = getPrimaryClientUrl(req);
   try {
-    const { code, state } = req.query;
+    const { code, state, error: googleError } = req.query;
+
+    let statePayload = null;
+    if (state) {
+      try {
+        statePayload = jwt.verify(state, process.env.JWT_SECRET);
+        if (
+          statePayload.clientOrigin &&
+          getAllowedClientOrigins().includes(statePayload.clientOrigin)
+        ) {
+          targetClientUrl = statePayload.clientOrigin;
+        }
+      } catch {
+        return res.redirect(loginRedirect('google_state', targetClientUrl));
+      }
+    }
+
+    if (googleError) {
+      return res.redirect(
+        loginRedirect('google_failed', targetClientUrl, String(googleError).slice(0, 80))
+      );
+    }
+
     if (!code) return res.redirect(loginRedirect('no_code', targetClientUrl));
-
-    let statePayload;
-    try {
-      statePayload = jwt.verify(state, process.env.JWT_SECRET);
-    } catch {
-      return res.redirect(loginRedirect('google_state', targetClientUrl));
-    }
-
-    if (
-      statePayload.clientOrigin &&
-      getAllowedClientOrigins().includes(statePayload.clientOrigin)
-    ) {
-      targetClientUrl = statePayload.clientOrigin;
-    }
+    if (!statePayload) return res.redirect(loginRedirect('google_state', targetClientUrl));
 
     if (
       statePayload.purpose !== 'google_login' ||
