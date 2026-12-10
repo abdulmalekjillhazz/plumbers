@@ -135,6 +135,7 @@
 .workflow-steps > div > div { grid-row: span 2; border: 1px solid var(--rule); background: transparent; color: var(--accent); border-radius: 50%; }
 .workflow-steps p { grid-column: 2; }
 .practice-workflow .review-preview { width: 100%; max-width: 38rem; box-shadow: 7px 8px 0 var(--wash); border-radius: 1rem; }
+.practice-workflow .review-preview .preview-body blockquote { font-size: clamp(1.1rem, 3.6vw, 1.44rem); }
 
 .practice-site #pricing { border-block: 1px solid var(--rule); }
 .practice-site .pricing-plan { border-radius: .8rem; box-shadow: none; transition: none; transform: none; }

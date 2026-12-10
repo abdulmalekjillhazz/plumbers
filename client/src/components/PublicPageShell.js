@@ -6,7 +6,7 @@ export default function PublicPageShell({ title, subtitle, updatedAt, children }
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F2EA] text-[#21372F] dark:bg-[#0D1714] dark:text-[#F0F4E9]">
       <header className="sticky top-0 z-40 border-b border-[#dfe5da] bg-[#F4F2EA]/90 backdrop-blur-xl dark:border-slate-800 dark:bg-[#0D1714]/90">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <Link href="/" prefetch={true} className="flex items-center gap-2.5">
             <BrandLogo size={34} />
             <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
@@ -14,7 +14,7 @@ export default function PublicPageShell({ title, subtitle, updatedAt, children }
             </span>
           </Link>
 
-          <nav className="flex items-center gap-4 text-xs font-semibold">
+          <nav className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-4 text-xs font-semibold">
             <Link href="/#faq" className="hover:text-[#0FB5A6]">
               FAQ
             </Link>
