@@ -1,4 +1,4 @@
-﻿.practice-site {
+.practice-site {
   --paper: #faf9f5;
   --surface: #fff;
   --ink: #193833;
@@ -27,7 +27,7 @@
 
 .practice-hero, .practice-section {
   width: 100%;
-  max-width: 80rem;
+  max-width: 100%;
   margin-inline: auto;
   padding-inline: 1rem;
 }
@@ -35,12 +35,12 @@
   .practice-hero, .practice-section { padding-inline: 1.5rem; }
 }
 @media (min-width: 1024px) {
-  .practice-hero, .practice-section { padding-inline: 2rem; }
+  .practice-hero, .practice-section { padding-inline: 2.5rem; }
 }
 
 .practice-hero {
-  padding-top: clamp(0.75rem, 1.5vw, 1.5rem);
-  padding-bottom: clamp(1rem, 2vw, 1.75rem);
+  padding-top: 0.75rem;
+  padding-bottom: 1rem;
 }
 .practice-hero-inner {
   display: grid;
@@ -111,7 +111,7 @@
 .photo-link:hover { text-decoration: underline; }
 
 .practice-site section[id] { scroll-margin-top: 5rem; }
-.practice-site .practice-section { padding-block: clamp(2.5rem, 4.5vw, 4.25rem); }
+.practice-site .practice-section { padding-block: clamp(2rem, 3.5vw, 3.25rem); }
 .practice-site main > section[id] > div:first-child { text-align: left; margin-left: 0; }
 .practice-site main > section[id] > div:first-child > p:first-child { color: var(--accent); text-transform: none; letter-spacing: .01em; font-size: .85rem; }
 .practice-site main > section[id] > div:first-child h2, .practice-site main > section:last-child h2 {

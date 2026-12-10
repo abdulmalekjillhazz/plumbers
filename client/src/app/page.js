@@ -111,7 +111,7 @@ export default function LandingPage() {
     <div className="practice-site min-h-screen bg-[#F4F2EA] text-[#21372F] selection:bg-[#D8F47A]/50 selection:text-[#0A5148] dark:bg-[#0D1714] dark:text-[#F0F4E9]">
       {/* Navigation */}
       <header className="sticky top-0 z-50 border-b border-[#dfe5da] bg-[#F4F2EA]/90 backdrop-blur-xl dark:border-slate-800 dark:bg-[#0D1714]/90">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full items-center justify-between px-4 py-3.5 sm:px-6 lg:px-10">
         <div className="flex items-center gap-2 sm:gap-3">
             <BrandLogo size={38} />
             <div className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
@@ -428,7 +428,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-[#dfe5da] bg-[#F4F2EA] dark:border-slate-800 dark:bg-[#0D1714] py-8 text-xs text-slate-500">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mx-auto w-full px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <BrandLogo size={26} />
             <span className="font-bold text-slate-800 dark:text-slate-200">ReviewGrin</span>
