@@ -280,7 +280,7 @@ export default function ProviderInboxPage() {
       />
 
       <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-[#161B22]/90 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap gap-2 items-center justify-between">
+        <div className="w-full mx-auto px-4 sm:px-6 lg:px-10 min-h-16 py-2 flex flex-wrap gap-2 items-center justify-between">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <BrandLogo size={36} />
@@ -299,7 +299,7 @@ export default function ProviderInboxPage() {
         <WorkspaceNav />
       </header>
 
-      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 md:grid-cols-12 gap-6">
+      <div className="flex-1 w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 grid grid-cols-1 md:grid-cols-12 gap-6">
         <aside className="md:col-span-4 bg-white dark:bg-[#161B22] rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col overflow-hidden max-h-[78vh]">
           <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">

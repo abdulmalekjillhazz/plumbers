@@ -125,7 +125,7 @@ export default function ProviderServicesPage() {
       />
 
       <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-[#161B22]/90 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap gap-2 items-center justify-between">
+        <div className="w-full mx-auto px-4 sm:px-6 lg:px-10 min-h-16 py-2 flex flex-wrap gap-2 items-center justify-between">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <BrandLogo size={36} />
@@ -142,7 +142,7 @@ export default function ProviderServicesPage() {
         <WorkspaceNav />
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <main className="w-full mx-auto px-4 sm:px-6 lg:px-10 py-8 space-y-6">
         <div>
           <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
             Service Catalog

@@ -22,7 +22,7 @@ export default function WorkspaceNav() {
   const current = destinations.find(([, href]) => href === pathname)?.[0];
   return (
     <nav aria-label="Workspace" className="workspace-menu">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
+      <div className="w-full mx-auto px-4 sm:px-6 lg:px-10 flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           className="workspace-toggle !w-auto flex-1 order-1"

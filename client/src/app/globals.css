@@ -144,7 +144,7 @@ body {
 .workspace-links {
   display: flex;
   gap: .3rem;
-  max-width: 80rem;
+  max-width: 100%;
   padding: .5rem 2rem;
   margin-inline: auto;
 }
@@ -188,7 +188,8 @@ body {
   grid-template-columns: 13rem minmax(0, 1fr);
   align-items: start;
   gap: clamp(1.25rem, 2.4vw, 2rem);
-  width: min(calc(100% - 3rem), 76rem);
+  width: calc(100% - 3rem);
+  max-width: 100%;
   margin: 2rem auto;
 }
 .admin-nav { position: sticky; top: 5rem; padding: 1rem; border-radius: 1rem; }
