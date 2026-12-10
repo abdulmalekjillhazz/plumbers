@@ -313,7 +313,7 @@ export default function LandingPage() {
         </section>
 
         {/* Pricing */}
-        <section id="pricing" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <section id="pricing" className="practice-section">
           <div className="text-center max-w-xl mx-auto mb-12">
             <p className="text-xs font-bold uppercase tracking-wider text-[#0FB5A6]">Pricing</p>
             <h2 className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
@@ -372,8 +372,8 @@ export default function LandingPage() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
+        <section id="faq" className="practice-section">
+          <div className="mb-4 lg:mb-0">
             <p className="text-xs font-bold uppercase tracking-wider text-[#0FB5A6]">Frequently Asked Questions</p>
             <h2 className="mt-2 text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
               Before you connect your practice
@@ -400,7 +400,7 @@ export default function LandingPage() {
         </section>
 
         {/* CTA */}
-        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <section className="practice-section">
           <div className="rounded-3xl bg-[#173B33] p-8 sm:p-12 text-center text-white shadow-2xl">
             <h2 className="text-2xl sm:text-3xl font-black">
               Give your front desk a review inbox.
